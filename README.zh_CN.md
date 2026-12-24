@@ -1,5 +1,7 @@
 # Athena 插件
 
+> **这个仓库只用来测试插件的发布流程。** 里面的东西不供使用，Athena 也不会从这里安装。
+
 [English](README.md) | 简体中文
 
 [Athena](https://phibrowser.com) 是 Mac 上的智能助手，这里是它的插件。大多是模型插件：每个插件把 Athena 接到一家厂商，或你自己的服务器，用的是你自己的 Key。也有工具插件，让 Athena 多会做一件事，例如搜索网页。

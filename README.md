@@ -1,5 +1,7 @@
 # Athena plugins
 
+> **This is a test of how the plugins are published.** Nothing here is for use, and Athena does not install from it.
+
 English | [简体中文](README.zh_CN.md)
 
 The plugins of [Athena](https://phibrowser.com), an agent for the Mac. Most are
