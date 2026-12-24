@@ -1,6 +1,6 @@
 # Athena plugins
 
-> **This is a test of how the plugins are published.** Nothing here is for use, and Athena does not install from it.
+> **This is a test of how the plugins are published.** Nothing here is for use, and only test builds of Athena install from it.
 
 English | [简体中文](README.zh_CN.md)
 

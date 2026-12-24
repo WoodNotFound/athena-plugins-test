@@ -241,6 +241,12 @@ test("a schema that could not be used is refused before anybody installs it", ()
     a({ required: true }),
     { required: "city" },
     { $defs: [] },
+    { dependentSchemas: { a: { $ref: "#" } } },
+    { dependencies: { a: { $ref: "#" } } },
+    {
+      ...a({ $recursiveRef: "#/$defs/s" }),
+      $defs: { s: { $recursiveRef: "#/$defs/s" } },
+    },
     { ...a({ $ref: "#/$defs/s" }), $defs: { s: { $ref: "#/$defs/s" } } },
     {
       ...a({ $ref: "#/$defs/s" }),

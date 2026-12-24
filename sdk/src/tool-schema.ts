@@ -35,8 +35,9 @@ const BY_NAME = [
   "properties",
 ];
 const NAMED = ["$defs", "definitions", "patternProperties", "properties"];
+const REFS = ["$ref", "$dynamicRef", "$recursiveRef"];
 /** Keywords whose schemas are for the same value, not for a part of it. */
-const SAME_VALUE = ["$ref", "else", "if", "not", "then"];
+const SAME_VALUE = ["$ref", "$recursiveRef", "else", "if", "not", "then"];
 const SAME_VALUE_LISTS = ["allOf", "anyOf", "oneOf"];
 /** Services of models refuse a whole request for one of these at the top. */
 const NOT_AT_THE_TOP = ["allOf", "anyOf", "enum", "not", "oneOf"];
@@ -70,8 +71,7 @@ export function schemaProblem(schema: Record<string, unknown>): string | undefin
     ];
     const broken = patterns.find((text) => !isPattern(text));
     if (broken !== undefined) return `has the invalid pattern ${JSON.stringify(broken)}`;
-    for (const key of ["$ref", "$dynamicRef"])
-      if (typeof one[key] === "string") refs.push(one[key]);
+    for (const key of REFS) if (typeof one[key] === "string") refs.push(one[key]);
     for (const key of ["$anchor", "$dynamicAnchor"])
       if (typeof one[key] === "string") anchors.set(one[key], one);
     if (depth && one.$id !== undefined) hasId = true;
@@ -109,6 +109,10 @@ export function schemaProblem(schema: Record<string, unknown>): string | undefin
     const next = [
       ...SAME_VALUE.map((key) => schemaHere[key]),
       ...SAME_VALUE_LISTS.flatMap((key) => schemaHere[key] ?? []),
+      ...["dependencies", "dependentSchemas"].flatMap((key) =>
+        // The first may name properties instead.
+        Object.values(object(schemaHere[key]) ?? {}).map(object),
+      ),
     ];
     if (next.some((item) => endless(typeof item === "string" ? leadsTo(item) : item))) return true;
     ends.set(one, true);
@@ -123,7 +127,7 @@ function malformedKeyword(one: Record<string, unknown>): string | undefined {
   const wrong = (keys: string[], fits: (value: unknown) => boolean) =>
     keys.find((key) => one[key] !== undefined && !fits(one[key]));
   return (
-    wrong(["$ref", "$dynamicRef"], isText) ??
+    wrong(REFS, isText) ??
     wrong(["enum", ...SAME_VALUE_LISTS], (value) => Array.isArray(value) && value.length > 0) ??
     wrong(["required"], (value) => Array.isArray(value) && value.every(isText)) ??
     wrong(NAMED, (value) => object(value) !== undefined)
