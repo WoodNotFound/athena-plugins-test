@@ -1,0 +1,41 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.gmail",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Gmail",
+      "zh_CN": "Gmail",
+      "zh_TW": "Gmail",
+      "ja": "Gmail",
+      "ko": "Gmail",
+      "de": "Gmail",
+      "es": "Gmail",
+      "fr": "Gmail",
+      "nl": "Gmail"
+    },
+    "summary": {
+      "en": "Read and search mail, send mail, manage labels.",
+      "zh_CN": "读取和搜索邮件、发送邮件、管理标签。",
+      "zh_TW": "讀取和搜尋郵件、傳送郵件、管理標籤。",
+      "ja": "メールの閲覧、検索、送信と、ラベルの管理ができます。",
+      "ko": "메일을 읽고 검색하고 보내며, 라벨을 관리해요.",
+      "de": "E-Mails lesen, suchen und senden, Labels verwalten.",
+      "es": "Leer, buscar y enviar correos, y gestionar etiquetas.",
+      "fr": "Lire, rechercher et envoyer des e-mails, gérer les libellés.",
+      "nl": "E-mails lezen, zoeken en versturen, labels beheren."
+    },
+    "category": "mail"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "service": "gmail",
+        "watches": true
+      }
+    ]
+  }
+}

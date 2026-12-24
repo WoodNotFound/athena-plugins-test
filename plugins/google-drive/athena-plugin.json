@@ -1,0 +1,40 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.google-drive",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Google Drive",
+      "zh_CN": "Google 云端硬盘",
+      "zh_TW": "Google 雲端硬碟",
+      "ja": "Google ドライブ",
+      "ko": "Google Drive",
+      "de": "Google Drive",
+      "es": "Google Drive",
+      "fr": "Google Drive",
+      "nl": "Google Drive"
+    },
+    "summary": {
+      "en": "Work with the files Athena creates in your Drive.",
+      "zh_CN": "处理 Athena 在你的云端硬盘里创建的文件。",
+      "zh_TW": "處理 Athena 在你的雲端硬碟裡建立的檔案。",
+      "ja": "Athena がドライブに作成したファイルを扱えます。",
+      "ko": "Athena가 내 드라이브에 만든 파일을 다뤄요.",
+      "de": "Mit den Dateien arbeiten, die Athena in deinem Drive erstellt.",
+      "es": "Trabajar con los archivos que Athena crea en tu Drive.",
+      "fr": "Travailler avec les fichiers qu’Athena crée dans votre Drive.",
+      "nl": "Werken met de bestanden die Athena in je Drive maakt."
+    },
+    "category": "files"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "service": "googledrive"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.google-calendar",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Google Calendar",
+      "zh_CN": "Google 日历",
+      "zh_TW": "Google 日曆",
+      "ja": "Google カレンダー",
+      "ko": "Google Calendar",
+      "de": "Google Kalender",
+      "es": "Google Calendar",
+      "fr": "Google Agenda",
+      "nl": "Google Agenda"
+    },
+    "summary": {
+      "en": "Read and edit calendar events.",
+      "zh_CN": "查看和编辑日程。",
+      "zh_TW": "查看和編輯日曆活動。",
+      "ja": "カレンダーの予定を確認、編集できます。",
+      "ko": "캘린더 일정을 확인하고 수정해요.",
+      "de": "Kalendertermine ansehen und bearbeiten.",
+      "es": "Ver y editar eventos del calendario.",
+      "fr": "Consulter et modifier les événements de l’agenda.",
+      "nl": "Agenda-afspraken bekijken en bewerken."
+    },
+    "category": "mail"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "service": "googlecalendar",
+        "watches": true
+      }
+    ]
+  }
+}

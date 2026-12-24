@@ -1,0 +1,40 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.notion",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Notion",
+      "zh_CN": "Notion",
+      "zh_TW": "Notion",
+      "ja": "Notion",
+      "ko": "Notion",
+      "de": "Notion",
+      "es": "Notion",
+      "fr": "Notion",
+      "nl": "Notion"
+    },
+    "summary": {
+      "en": "Search, read and write Notion pages.",
+      "zh_CN": "搜索、阅读和编辑 Notion 页面。",
+      "zh_TW": "搜尋、閱讀和編輯 Notion 頁面。",
+      "ja": "Notion のページを検索、閲覧、編集できます。",
+      "ko": "Notion 페이지를 검색하고 읽고 작성해요.",
+      "de": "Notion-Seiten suchen, lesen und schreiben.",
+      "es": "Buscar, leer y escribir páginas de Notion.",
+      "fr": "Rechercher, lire et écrire des pages Notion.",
+      "nl": "Notion-pagina’s zoeken, lezen en schrijven."
+    },
+    "category": "files"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "service": "notion_mcp"
+      }
+    ]
+  }
+}
