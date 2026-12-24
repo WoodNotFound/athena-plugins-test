@@ -51,7 +51,7 @@ for (const folder of folders)
     const { activate } = (await import(
       pathToFileURL(path.join(target, manifest.main)).href
     )) as Pick<AthenaPlugin, "activate">;
-    const { api, providers, tools } = createTestApi({
+    const { api, providers, tools, channels } = createTestApi({
       manifest,
       fetch: async () => {
         throw new Error("a plugin asks nobody while it starts");
@@ -69,6 +69,10 @@ for (const folder of folders)
       [...tools.keys()],
       (manifest.contributes.tools ?? []).map(({ name }) => name),
     );
+    assert.deepEqual(
+      [...channels.keys()],
+      (manifest.contributes.imChannels ?? []).map(({ id }) => id ?? manifest.id),
+    );
   });
 
 for (const folder of ours)
@@ -79,19 +83,23 @@ for (const folder of ours)
       meta.summary,
       ...(contributes.providers ?? []).map((provider) => provider.name),
       ...(contributes.tools ?? []).map((tool) => tool.title),
+      ...(contributes.imChannels ?? []).map((channel) => channel.pairing.hint),
     ]) {
       assert.ok(text?.en?.trim(), "an en text is missing");
       assert.ok(text.zh_CN?.trim(), `a zh_CN text is missing for ${text.en}`);
     }
     // A name may stay as it is; a sentence copied from English may not.
     assert.match(meta.summary!.zh_CN!, chinese, "summary is not in Chinese");
-    assert.ok(meta.category, "meta.category is missing");
-    assert.ok(
-      contributes.sources ||
-        contributes.tools?.length ||
-        contributes.providers?.some((provider) => provider.offers?.length),
-      "it has no tool, and no provider has offers",
-    );
+    // The IM bots are under one heading, there being no kinds of them.
+    if (!contributes.imChannels) {
+      assert.ok(meta.category, "meta.category is missing");
+      assert.ok(
+        contributes.sources ||
+          contributes.tools?.length ||
+          contributes.providers?.some((provider) => provider.offers?.length),
+        "it has no tool, and no provider has offers",
+      );
+    }
     const body = await readFile(path.join(folder, "README.zh_CN.md"), "utf8");
     assert.match(body, chinese, "README.zh_CN.md is not in Chinese");
   });

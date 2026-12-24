@@ -33,5 +33,9 @@
   "ai.phi.slack",
   "ai.phi.github",
   "ai.phi.notion",
-  "ai.phi.linear"
+  "ai.phi.linear",
+  "ai.phi.telegram-bot",
+  "ai.phi.slack-bot",
+  "ai.phi.discord-bot",
+  "ai.phi.feishu-bot"
 ]

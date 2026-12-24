@@ -1,0 +1,90 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.telegram-bot",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Telegram",
+      "zh_CN": "Telegram"
+    },
+    "summary": {
+      "en": "Talk to Athena in Telegram through your own bot.",
+      "zh_CN": "用你自己的机器人，在 Telegram 里和 Athena 聊天。"
+    }
+  },
+  "main": "index.js",
+  "contributes": {
+    "imChannels": [
+      {
+        "id": "telegram",
+        "hosts": ["api.telegram.org", "t.me"],
+        "fields": {
+          "guide": {
+            "type": "steps",
+            "items": [
+              {
+                "en": "In Telegram, open @BotFather and send it /newbot.",
+                "zh_CN": "在 Telegram 里打开 @BotFather，给它发 /newbot。"
+              },
+              {
+                "en": "Give the bot a name and a username.",
+                "zh_CN": "给机器人起一个名字和一个用户名。"
+              },
+              {
+                "en": "Paste the token it answers with below. The token stays on this Mac.",
+                "zh_CN": "把它回复的 token 粘贴到下面。token 只保存在这台 Mac 上。"
+              }
+            ],
+            "link": {
+              "label": {
+                "en": "Open @BotFather",
+                "zh_CN": "打开 @BotFather"
+              },
+              "url": "https://t.me/BotFather"
+            }
+          },
+          "token": {
+            "type": "secret",
+            "required": true,
+            "label": {
+              "en": "Bot token",
+              "zh_CN": "机器人 token"
+            }
+          }
+        },
+        "pairing": {
+          "hint": {
+            "en": "Open the bot in Telegram on the account you want to use, and press Start. The link works for ten minutes, once.",
+            "zh_CN": "在你要用的 Telegram 账号里打开这个机器人，点「开始」。链接 10 分钟内有效，只能用一次。"
+          },
+          "prefix": "/start "
+        },
+        "problems": {
+          "telegram-401": {
+            "en": "Telegram no longer accepts the token. Remove the bot and add it again with a new token.",
+            "zh_CN": "Telegram 不再接受这个 token。请移除机器人，再用新的 token 重新添加。"
+          },
+          "telegram-404": {
+            "en": "Telegram could not find this bot. Remove it and add it again with a valid token.",
+            "zh_CN": "Telegram 找不到这个机器人。请移除它，再用有效的 token 重新添加。"
+          },
+          "conflict": {
+            "en": "Another program uses this bot. Close it, or remove its webhook, and the bot connects by itself.",
+            "zh_CN": "另一个程序正在使用这个机器人。关掉它（或删除它设置的 webhook），机器人会自动连上。"
+          },
+          "telegram-transport": {
+            "en": "Telegram could not be reached. The bot keeps trying.",
+            "zh_CN": "连不上 Telegram，机器人会继续尝试。"
+          },
+          "telegram-timeout": {
+            "en": "Telegram could not be reached. The bot keeps trying.",
+            "zh_CN": "连不上 Telegram，机器人会继续尝试。"
+          }
+        }
+      }
+    ]
+  }
+}

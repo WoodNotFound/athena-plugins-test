@@ -31,10 +31,12 @@
     "@ai-sdk/xai": "5.0.69",
     "@ai-sdk/zai": "3.0.75",
     "@phi-ai/athena-plugin-sdk": "workspace:*",
+    "ws": "8.18.3",
     "zod": "4.5.4"
   },
   "devDependencies": {
     "@types/node": "22.19.17",
+    "@types/ws": "8.18.1",
     "fflate": "0.8.2",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
