@@ -88,7 +88,9 @@ async function copyFiles(
     .filter((file) =>
       file.isDirectory()
         ? file.name === "images"
-        : /^README(\.[^.]+)?\.md$/.test(file.name) || /^icon\.(svg|png)$/.test(file.name),
+        : /^README(\.[^.]+)?\.md$/.test(file.name) ||
+          /^icon\.(svg|png)$/.test(file.name) ||
+          file.name === "THIRD_PARTY_NOTICES.md",
     )
     .map((file) => file.name);
   if (manifest.meta?.icon) names.push(inside(source, manifest.meta.icon));

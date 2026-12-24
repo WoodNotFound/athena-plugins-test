@@ -1,0 +1,120 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.feishu-bot",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Feishu / Lark",
+      "zh_CN": "飞书 / Lark"
+    },
+    "summary": {
+      "en": "Talk to Athena in Feishu or Lark through an app of your own.",
+      "zh_CN": "用你自己的应用，在飞书或 Lark 里和 Athena 聊天。"
+    }
+  },
+  "main": "index.js",
+  "contributes": {
+    "imChannels": [
+      {
+        "id": "feishu",
+        "hosts": ["feishu.cn", "larksuite.com"],
+        "fields": {
+          "guide": {
+            "type": "steps",
+            "items": [
+              {
+                "en": "Create a custom app in the Feishu (or Lark) developer console and add the Bot capability.",
+                "zh_CN": "在飞书（或 Lark）开发者后台创建企业自建应用，添加机器人能力。"
+              },
+              {
+                "en": "Under Permissions, add im:message, im:message:send_as_bot, im:message.p2p_msg:readonly and im:resource (without im:resource the bot cannot send you files or pictures).",
+                "zh_CN": "在权限管理里开通 im:message、im:message:send_as_bot、im:message.p2p_msg:readonly 和 im:resource（没有 im:resource，机器人就发不了文件和图片给你）。"
+              },
+              {
+                "en": "Choose long connection for events and card callbacks, and subscribe to receiving messages and card actions.",
+                "zh_CN": "事件与回调选择长连接，订阅接收消息和卡片回传交互。"
+              },
+              {
+                "en": "Publish a version, then paste its App ID and App Secret below. The secret stays on this Mac.",
+                "zh_CN": "发布一个版本，把 App ID 和 App Secret 粘贴到下面。密钥只保存在这台 Mac 上。"
+              }
+            ],
+            "link": {
+              "label": {
+                "en": "Open the developer console",
+                "zh_CN": "打开开发者后台"
+              },
+              "url": "https://open.feishu.cn/app"
+            }
+          },
+          "appId": {
+            "type": "text",
+            "required": true,
+            "label": {
+              "en": "App ID",
+              "zh_CN": "App ID"
+            }
+          },
+          "domain": {
+            "type": "select",
+            "label": {
+              "en": "Which one",
+              "zh_CN": "版本"
+            },
+            "options": [
+              {
+                "value": "feishu",
+                "label": {
+                  "en": "Feishu (feishu.cn)",
+                  "zh_CN": "飞书（feishu.cn）"
+                }
+              },
+              {
+                "value": "lark",
+                "label": {
+                  "en": "Lark (larksuite.com)",
+                  "zh_CN": "Lark（larksuite.com）"
+                }
+              }
+            ]
+          },
+          "appSecret": {
+            "type": "secret",
+            "required": true,
+            "label": {
+              "en": "App Secret",
+              "zh_CN": "App Secret"
+            }
+          }
+        },
+        "pairing": {
+          "hint": {
+            "en": "In Feishu, search for the app's bot, open a chat with it and send it this code. The code works for ten minutes, once.",
+            "zh_CN": "在飞书里搜索这个应用的机器人，打开单聊，发送下面的配对码。配对码 10 分钟内有效，只能用一次。"
+          }
+        },
+        "problems": {
+          "feishu-auth": {
+            "en": "Check the app's permissions in Feishu or Lark. If its credentials changed, remove the bot and add it again.",
+            "zh_CN": "请在飞书或 Lark 里检查应用的权限。如果凭据变了，请移除机器人后重新添加。"
+          },
+          "conflict": {
+            "en": "Another program uses this bot. Close it, or remove its webhook, and the bot connects by itself.",
+            "zh_CN": "另一个程序正在使用这个机器人。关掉它（或删除它设置的 webhook），机器人会自动连上。"
+          },
+          "feishu-transport": {
+            "en": "Feishu or Lark could not be reached. The bot keeps trying.",
+            "zh_CN": "连不上 飞书或 Lark，机器人会继续尝试。"
+          },
+          "feishu-timeout": {
+            "en": "Feishu or Lark could not be reached. The bot keeps trying.",
+            "zh_CN": "连不上 飞书或 Lark，机器人会继续尝试。"
+          }
+        }
+      }
+    ]
+  }
+}

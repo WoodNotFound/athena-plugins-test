@@ -1,0 +1,120 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.discord-bot",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Discord",
+      "zh_CN": "Discord"
+    },
+    "summary": {
+      "en": "Talk to Athena in Discord through your own bot.",
+      "zh_CN": "用你自己的机器人，在 Discord 里和 Athena 聊天。"
+    }
+  },
+  "main": "index.js",
+  "contributes": {
+    "imChannels": [
+      {
+        "id": "discord",
+        "hosts": ["discord.com", "discord.gg", "cdn.discordapp.com", "media.discordapp.net"],
+        "fields": {
+          "guide": {
+            "type": "steps",
+            "items": [
+              {
+                "en": "In the Discord Developer Portal, create an application and add a bot.",
+                "zh_CN": "在 Discord Developer Portal 创建应用并添加 bot。"
+              },
+              {
+                "en": "Turn on Message Content Intent for the bot.",
+                "zh_CN": "为 bot 打开 Message Content Intent。"
+              },
+              {
+                "en": "Paste the bot's token below. It stays on this Mac.",
+                "zh_CN": "把 bot 的 token 粘贴到下面。token 只保存在这台 Mac 上。"
+              },
+              {
+                "en": "After adding it, invite it to a server you are in, so that you can message it directly.",
+                "zh_CN": "添加后把它邀请进你所在的服务器，就能直接私信它。"
+              }
+            ],
+            "link": {
+              "label": {
+                "en": "Open the Developer Portal",
+                "zh_CN": "打开 Developer Portal"
+              },
+              "url": "https://discord.com/developers/applications"
+            }
+          },
+          "token": {
+            "type": "secret",
+            "required": true,
+            "label": {
+              "en": "Bot token",
+              "zh_CN": "机器人 token"
+            }
+          }
+        },
+        "pairing": {
+          "hint": {
+            "en": "In Discord, open a direct message with the bot (it must share a server with you) and send it this code. The code works for ten minutes, once.",
+            "zh_CN": "在 Discord 里和这个 bot 开一个私信（你们需要在同一个服务器里），发送下面的配对码。配对码 10 分钟内有效，只能用一次。"
+          }
+        },
+        "problems": {
+          "discord-401": {
+            "en": "Discord rejected the token. Remove the bot and add it again with a new token.",
+            "zh_CN": "Discord 不接受这个 token。请移除机器人，再用新的 token 重新添加。"
+          },
+          "discord-4004": {
+            "en": "Discord rejected the token. Remove the bot and add it again with a new token.",
+            "zh_CN": "Discord 不接受这个 token。请移除机器人，再用新的 token 重新添加。"
+          },
+          "discord-4010": {
+            "en": "Check the bot's shard configuration in Discord.",
+            "zh_CN": "请在 Discord 里检查这个 bot 的分片设置。"
+          },
+          "discord-4011": {
+            "en": "Discord requires this bot to use sharding, which it cannot.",
+            "zh_CN": "Discord 要求这个 bot 使用分片，它不支持。"
+          },
+          "discord-4012": {
+            "en": "Discord no longer accepts this version of the plugin. Update it.",
+            "zh_CN": "Discord 不再接受这个版本的插件，请更新。"
+          },
+          "discord-4013": {
+            "en": "Discord rejected the requested Gateway intents.",
+            "zh_CN": "Discord 拒绝了 bot 请求的 Gateway intents。"
+          },
+          "discord-4014": {
+            "en": "Turn on Message Content Intent for the bot in Discord's Developer Portal.",
+            "zh_CN": "请在 Discord Developer Portal 为 bot 打开 Message Content Intent。"
+          },
+          "conflict": {
+            "en": "Another program uses this bot. Close it, or remove its webhook, and the bot connects by itself.",
+            "zh_CN": "另一个程序正在使用这个机器人。关掉它（或删除它设置的 webhook），机器人会自动连上。"
+          },
+          "discord-transport": {
+            "en": "Discord could not be reached. The bot keeps trying.",
+            "zh_CN": "连不上 Discord，机器人会继续尝试。"
+          },
+          "discord-timeout": {
+            "en": "Discord could not be reached. The bot keeps trying.",
+            "zh_CN": "连不上 Discord，机器人会继续尝试。"
+          }
+        },
+        "appLink": {
+          "label": {
+            "en": "Invite to a server",
+            "zh_CN": "邀请进服务器"
+          },
+          "show": "before-pairing"
+        }
+      }
+    ]
+  }
+}

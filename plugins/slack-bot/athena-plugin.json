@@ -1,0 +1,121 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.slack-bot",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Slack",
+      "zh_CN": "Slack"
+    },
+    "summary": {
+      "en": "Talk to Athena in Slack through an app of your own.",
+      "zh_CN": "用你自己的应用，在 Slack 里和 Athena 聊天。"
+    }
+  },
+  "main": "index.js",
+  "contributes": {
+    "imChannels": [
+      {
+        "id": "slack",
+        "hosts": ["slack.com", "files.slack.com"],
+        "fields": {
+          "guide": {
+            "type": "steps",
+            "items": [
+              {
+                "en": "At api.slack.com/apps choose Create New App → From a manifest and paste the manifest. Agent features need a paid Slack plan.",
+                "zh_CN": "打开 api.slack.com/apps，选 Create New App → From a manifest，粘贴清单。代理功能需要 Slack 付费版。"
+              },
+              {
+                "en": "Under Basic Information, create an app-level token with connections:write (xapp-…).",
+                "zh_CN": "在 Basic Information 里创建带 connections:write 的应用级 token（xapp-…）。"
+              },
+              {
+                "en": "Install the app, and copy its Bot User OAuth Token (xoxb-…).",
+                "zh_CN": "安装应用，复制 Bot User OAuth Token（xoxb-…）。"
+              },
+              {
+                "en": "Paste both below. They stay on this Mac.",
+                "zh_CN": "把两个 token 粘贴到下面。它们只保存在这台 Mac 上。"
+              }
+            ],
+            "link": {
+              "label": {
+                "en": "Open Slack's app page",
+                "zh_CN": "打开 Slack 应用页"
+              },
+              "url": "https://api.slack.com/apps"
+            }
+          },
+          "botToken": {
+            "type": "secret",
+            "required": true,
+            "label": {
+              "en": "Bot User OAuth Token (xoxb-…)",
+              "zh_CN": "Bot User OAuth Token（xoxb-…）"
+            }
+          },
+          "appToken": {
+            "type": "secret",
+            "required": true,
+            "label": {
+              "en": "App-level token (xapp-…)",
+              "zh_CN": "应用级 token（xapp-…）"
+            }
+          },
+          "contactEmail": {
+            "type": "text",
+            "label": {
+              "en": "Your Slack email (optional: your assistant then writes to you first)",
+              "zh_CN": "你的 Slack 邮箱（选填：填了助手会先给你发消息）"
+            }
+          }
+        },
+        "pairing": {
+          "hint": {
+            "en": "In Slack, open your assistant (in the sidebar under Apps, or search its name) and send it this code. The code works for ten minutes, once.",
+            "zh_CN": "在 Slack 里打开你的助手（侧栏 Apps 下面，或搜索它的名字），把下面的配对码发给它。配对码 10 分钟内有效，只能用一次。"
+          }
+        },
+        "problems": {
+          "slack-auth": {
+            "en": "Slack no longer accepts the tokens. Remove the bot and add it again with valid Slack tokens.",
+            "zh_CN": "Slack 不再接受这两个 token。请移除机器人，再用有效的 Slack token 重新添加。"
+          },
+          "slack-socket-disabled": {
+            "en": "Socket Mode is off. Turn it on for this app in Slack.",
+            "zh_CN": "Socket Mode 已关闭。请在 Slack 里为这个应用打开它。"
+          },
+          "conflict": {
+            "en": "Another program uses this bot. Close it, or remove its webhook, and the bot connects by itself.",
+            "zh_CN": "另一个程序正在使用这个机器人。关掉它（或删除它设置的 webhook），机器人会自动连上。"
+          },
+          "slack-transport": {
+            "en": "Slack could not be reached. The bot keeps trying.",
+            "zh_CN": "连不上 Slack，机器人会继续尝试。"
+          },
+          "slack-timeout": {
+            "en": "Slack could not be reached. The bot keeps trying.",
+            "zh_CN": "连不上 Slack，机器人会继续尝试。"
+          }
+        },
+        "appLink": {
+          "label": {
+            "en": "Open in Slack",
+            "zh_CN": "在 Slack 中打开"
+          },
+          "show": "always"
+        },
+        "setup": {
+          "hint": {
+            "en": "Each person in a workspace adds an assistant of their own. Name yours, pick a colour and copy the manifest.",
+            "zh_CN": "工作区里每个人添加属于自己的助手。先起名、选颜色，再复制清单。"
+          }
+        }
+      }
+    ]
+  }
+}
