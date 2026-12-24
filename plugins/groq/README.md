@@ -1,5 +1,7 @@
 Use the models Groq hosts in Athena with your own Groq API key.
 
+**Version 1.0.1** only tries out how plugins update. Nothing else changed.
+
 ### Getting started
 
 1. Sign in to GroqCloud and [create an API key](https://console.groq.com/keys).

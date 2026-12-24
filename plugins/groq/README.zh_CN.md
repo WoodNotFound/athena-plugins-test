@@ -1,5 +1,7 @@
 用你自己的 Groq API Key，在 Athena 里使用 Groq 托管的模型。
 
+**1.0.1 版**只用来测试插件更新，功能没有变化。
+
 ### 开始使用
 
 1. 登录 GroqCloud，[创建 API Key](https://console.groq.com/keys)。
