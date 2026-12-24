@@ -1,0 +1,41 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.slack",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Slack",
+      "zh_CN": "Slack",
+      "zh_TW": "Slack",
+      "ja": "Slack",
+      "ko": "Slack",
+      "de": "Slack",
+      "es": "Slack",
+      "fr": "Slack",
+      "nl": "Slack"
+    },
+    "summary": {
+      "en": "Read channels and messages, send messages.",
+      "zh_CN": "查看频道和消息、发送消息。",
+      "zh_TW": "查看頻道和訊息、傳送訊息。",
+      "ja": "チャンネルとメッセージの閲覧、メッセージの送信ができます。",
+      "ko": "채널과 메시지를 읽고, 메시지를 보내요.",
+      "de": "Channels und Nachrichten lesen, Nachrichten senden.",
+      "es": "Leer canales y mensajes, y enviar mensajes.",
+      "fr": "Lire les canaux et les messages, envoyer des messages.",
+      "nl": "Kanalen en berichten lezen, berichten versturen."
+    },
+    "category": "communication"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "service": "slack",
+        "watches": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.outlook",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Outlook",
+      "zh_CN": "Outlook",
+      "zh_TW": "Outlook",
+      "ja": "Outlook",
+      "ko": "Outlook",
+      "de": "Outlook",
+      "es": "Outlook",
+      "fr": "Outlook",
+      "nl": "Outlook"
+    },
+    "summary": {
+      "en": "Read, send and organize Outlook mail.",
+      "zh_CN": "读取、发送和整理 Outlook 邮件。",
+      "zh_TW": "讀取、傳送和整理 Outlook 郵件。",
+      "ja": "Outlook のメールを閲覧、送信、整理できます。",
+      "ko": "Outlook 메일을 읽고 보내고 정리해요.",
+      "de": "Outlook-E-Mails lesen, senden und organisieren.",
+      "es": "Leer, enviar y organizar correos de Outlook.",
+      "fr": "Lire, envoyer et organiser les e-mails Outlook.",
+      "nl": "Outlook-mails lezen, versturen en ordenen."
+    },
+    "category": "mail"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "service": "outlook",
+        "watches": true
+      }
+    ]
+  }
+}

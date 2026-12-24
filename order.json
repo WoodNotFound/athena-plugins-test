@@ -25,5 +25,13 @@
   "ai.phi.typesafe-jev",
   "ai.phi.jev-emulator",
   "ai.phi.web-search",
-  "ai.phi.unit-converter"
+  "ai.phi.unit-converter",
+  "ai.phi.gmail",
+  "ai.phi.google-calendar",
+  "ai.phi.google-drive",
+  "ai.phi.outlook",
+  "ai.phi.slack",
+  "ai.phi.github",
+  "ai.phi.notion",
+  "ai.phi.linear"
 ]

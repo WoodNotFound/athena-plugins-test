@@ -1,0 +1,40 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.github",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "GitHub",
+      "zh_CN": "GitHub",
+      "zh_TW": "GitHub",
+      "ja": "GitHub",
+      "ko": "GitHub",
+      "de": "GitHub",
+      "es": "GitHub",
+      "fr": "GitHub",
+      "nl": "GitHub"
+    },
+    "summary": {
+      "en": "Work with repositories, issues, pull requests and Actions.",
+      "zh_CN": "处理仓库、issue、PR 和 Actions。",
+      "zh_TW": "處理儲存庫、issue、PR 和 Actions。",
+      "ja": "リポジトリ、Issue、プルリクエスト、Actions を扱えます。",
+      "ko": "저장소, 이슈, 풀 리퀘스트, Actions를 다뤄요.",
+      "de": "Mit Repositorys, Issues, Pull Requests und Actions arbeiten.",
+      "es": "Trabajar con repositorios, issues, pull requests y Actions.",
+      "fr": "Travailler avec les dépôts, les issues, les pull requests et Actions.",
+      "nl": "Werken met repository’s, issues, pull requests en Actions."
+    },
+    "category": "development"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "service": "github"
+      }
+    ]
+  }
+}

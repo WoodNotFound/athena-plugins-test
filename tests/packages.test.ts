@@ -30,7 +30,8 @@ for (const folder of folders)
       cache: path.join(root, ".cache", "assets"),
     });
     const target = path.join(work, "installed", id);
-    for (const [name, bytes] of Object.entries(unzipSync(await readFile(file)))) {
+    const files = Object.entries(unzipSync(await readFile(file)));
+    for (const [name, bytes] of files) {
       await mkdir(path.dirname(path.join(target, name)), { recursive: true });
       await writeFile(path.join(target, name), bytes);
     }
@@ -40,6 +41,13 @@ for (const folder of folders)
     );
     if (parsed instanceof ManifestError) throw parsed;
     const { manifest } = parsed;
+    // Athena has the code of a data source, by the service it names.
+    if (manifest.contributes.sources) {
+      assert.equal(manifest.main, undefined);
+      const code = files.map(([name]) => name).filter((name) => /\.[cm]?js$/.test(name));
+      assert.deepEqual(code, [], "a data source brings code");
+      return;
+    }
     const { activate } = (await import(
       pathToFileURL(path.join(target, manifest.main)).href
     )) as Pick<AthenaPlugin, "activate">;
@@ -79,7 +87,8 @@ for (const folder of ours)
     assert.match(meta.summary!.zh_CN!, chinese, "summary is not in Chinese");
     assert.ok(meta.category, "meta.category is missing");
     assert.ok(
-      contributes.tools?.length ||
+      contributes.sources ||
+        contributes.tools?.length ||
         contributes.providers?.some((provider) => provider.offers?.length),
       "it has no tool, and no provider has offers",
     );

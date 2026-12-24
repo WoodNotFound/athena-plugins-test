@@ -1,0 +1,40 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.linear",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.1.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Linear",
+      "zh_CN": "Linear",
+      "zh_TW": "Linear",
+      "ja": "Linear",
+      "ko": "Linear",
+      "de": "Linear",
+      "es": "Linear",
+      "fr": "Linear",
+      "nl": "Linear"
+    },
+    "summary": {
+      "en": "Read and update Linear issues and projects.",
+      "zh_CN": "查看和更新 Linear 的 issue 和项目。",
+      "zh_TW": "查看和更新 Linear 的 issue 和專案。",
+      "ja": "Linear の Issue とプロジェクトを閲覧、更新できます。",
+      "ko": "Linear 이슈와 프로젝트를 확인하고 업데이트해요.",
+      "de": "Linear-Issues und -Projekte ansehen und aktualisieren.",
+      "es": "Ver y actualizar issues y proyectos de Linear.",
+      "fr": "Consulter et mettre à jour les issues et les projets Linear.",
+      "nl": "Linear-issues en -projecten bekijken en bijwerken."
+    },
+    "category": "development"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "service": "linear_mcp"
+      }
+    ]
+  }
+}
