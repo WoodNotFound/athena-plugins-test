@@ -1,0 +1,70 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.siliconflow",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "SiliconFlow",
+      "zh_CN": "硅基流动"
+    },
+    "summary": {
+      "en": "Use SiliconFlow models with an API key.",
+      "zh_CN": "使用硅基流动模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "site": {
+      "type": "select",
+      "label": {
+        "en": "Site",
+        "zh_CN": "站点"
+      },
+      "required": true,
+      "options": [
+        {
+          "value": "cn",
+          "label": {
+            "en": "China",
+            "zh_CN": "中国站"
+          },
+          "origin": "https://api.siliconflow.cn"
+        },
+        {
+          "value": "intl",
+          "label": {
+            "en": "International",
+            "zh_CN": "国际站"
+          },
+          "origin": "https://api.siliconflow.com"
+        }
+      ]
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "site"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "siliconflow",
+        "name": {
+          "en": "SiliconFlow",
+          "zh_CN": "硅基流动"
+        },
+        "supports": ["responses", "chat", "embeddings", "image"],
+        "offers": ["chat", "embedding", "image"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+{
+  "ignorePatterns": ["tools/dist/**", "pnpm-lock.yaml"]
+}

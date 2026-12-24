@@ -1,0 +1,70 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.zhipu",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Zhipu",
+      "zh_CN": "智谱"
+    },
+    "summary": {
+      "en": "Use Zhipu models with an API key.",
+      "zh_CN": "使用智谱模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "site": {
+      "type": "select",
+      "label": {
+        "en": "Site",
+        "zh_CN": "站点"
+      },
+      "required": true,
+      "options": [
+        {
+          "value": "cn",
+          "label": {
+            "en": "China",
+            "zh_CN": "中国站"
+          },
+          "origin": "https://open.bigmodel.cn"
+        },
+        {
+          "value": "intl",
+          "label": {
+            "en": "International",
+            "zh_CN": "国际站"
+          },
+          "origin": "https://api.z.ai"
+        }
+      ]
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "site"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "zhipu",
+        "name": {
+          "en": "Zhipu",
+          "zh_CN": "智谱"
+        },
+        "supports": ["responses", "chat", "embeddings", "image"],
+        "offers": ["chat", "vision", "embedding", "image"]
+      }
+    ]
+  }
+}

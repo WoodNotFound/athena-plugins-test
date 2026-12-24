@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "plugins/**/*.ts",
+    "plugins/*/athena-plugin.json",
+    "community/**/*.ts",
+    "community/*/*/athena-plugin.json",
+    "templates/*/src/**/*.ts",
+    "templates/*/athena-plugin.json",
+    "shared/**/*.ts",
+    "test-support/**/*.ts"
+  ],
+  "exclude": ["**/node_modules", "**/dist", "**/*.test.ts"]
+}

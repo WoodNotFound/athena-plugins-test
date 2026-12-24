@@ -1,0 +1,70 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.minimax",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "MiniMax",
+      "zh_CN": "MiniMax"
+    },
+    "summary": {
+      "en": "Use MiniMax models with an API key.",
+      "zh_CN": "使用MiniMax模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "site": {
+      "type": "select",
+      "label": {
+        "en": "Site",
+        "zh_CN": "站点"
+      },
+      "required": true,
+      "options": [
+        {
+          "value": "cn",
+          "label": {
+            "en": "China",
+            "zh_CN": "中国站"
+          },
+          "origin": "https://api.minimax.cn"
+        },
+        {
+          "value": "intl",
+          "label": {
+            "en": "International",
+            "zh_CN": "国际站"
+          },
+          "origin": "https://api.minimax.io"
+        }
+      ]
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "site"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "minimax",
+        "name": {
+          "en": "MiniMax",
+          "zh_CN": "MiniMax"
+        },
+        "supports": ["responses", "chat", "image"],
+        "offers": ["chat", "image"]
+      }
+    ]
+  }
+}

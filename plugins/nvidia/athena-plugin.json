@@ -1,0 +1,37 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.nvidia",
+  "version": "1.0.0",
+  "engines": { "athenaPluginApi": "^1.0.0" },
+  "meta": {
+    "name": { "en": "NVIDIA", "zh_CN": "NVIDIA" },
+    "summary": {
+      "en": "Use NVIDIA API Catalog models with an API key.",
+      "zh_CN": "使用 NVIDIA API Catalog 模型。"
+    },
+    "category": "vendor",
+    "warning": {
+      "en": "Trial and evaluation only. Do not send confidential information or personal data.",
+      "zh_CN": "仅供试用和评估。请勿发送机密信息或个人数据。"
+    }
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "required": true,
+      "sendTo": "https://integrate.api.nvidia.com",
+      "label": { "en": "API key", "zh_CN": "API 密钥" }
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "nvidia",
+        "name": { "en": "NVIDIA", "zh_CN": "NVIDIA" },
+        "supports": ["responses", "chat", "embeddings"],
+        "offers": ["chat", "embedding"]
+      }
+    ]
+  }
+}

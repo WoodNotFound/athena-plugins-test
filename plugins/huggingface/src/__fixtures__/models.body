@@ -1,0 +1,212 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "object": "model",
+      "created": 1797427759,
+      "owned_by": "mistralai",
+      "architecture": {
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "reasoning": {
+        "mandatory": true,
+        "default_enabled": true,
+        "supported_efforts": [
+          "max",
+          "high",
+          "low"
+        ],
+        "default_effort": "high"
+      },
+      "providers": [
+        {
+          "provider": "mistral",
+          "status": "live",
+          "context_length": 1048576,
+          "is_free": false,
+          "supports_tools": true,
+          "supports_structured_output": true,
+          "first_token_latency_ms": 598,
+          "throughput": 203,
+          "is_model_author": true,
+          "provider_name": "Mistral",
+          "uptime_last_day_percent": 99.65277777777779,
+          "max_completion_tokens": 262144,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "seed",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs",
+            "reasoning_effort"
+          ],
+          "pricing": {
+            "input": 0.0525,
+            "output": 0.15,
+            "input_cache_read": 0.00625
+          }
+        }
+      ]
+    },
+    {
+      "id": "meta-models/Muse-Glimmer-1.5-30B",
+      "object": "model",
+      "created": 1796938325,
+      "owned_by": "meta-models",
+      "architecture": {
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "reasoning": {
+        "mandatory": true,
+        "supported_efforts": [
+          "xhigh",
+          "high",
+          "medium",
+          "low"
+        ],
+        "default_effort": "medium"
+      },
+      "providers": [
+        {
+          "provider": "deepinfra",
+          "status": "live",
+          "context_length": 1048576,
+          "is_free": false,
+          "supports_tools": true,
+          "supports_structured_output": true,
+          "first_token_latency_ms": 5824.5,
+          "throughput": 2,
+          "is_model_author": false,
+          "provider_name": "DeepInfra",
+          "uptime_last_day_percent": 100,
+          "quantization": "fp4",
+          "max_completion_tokens": 943718,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "top_k",
+            "seed",
+            "min_p",
+            "logit_bias",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "reasoning_effort"
+          ],
+          "pricing": {
+            "input": 0.3,
+            "output": 1.2,
+            "input_cache_read": 0.04
+          }
+        },
+        {
+          "provider": "inworld",
+          "status": "live",
+          "context_length": 1048576,
+          "is_free": false,
+          "supports_tools": true,
+          "supports_structured_output": true,
+          "first_token_latency_ms": 1516,
+          "throughput": 112,
+          "is_model_author": false,
+          "provider_name": "Inworld",
+          "uptime_last_day_percent": 99.93055555555556,
+          "max_completion_tokens": 943718,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "frequency_penalty",
+            "max_tokens",
+            "min_p",
+            "presence_penalty",
+            "repetition_penalty",
+            "seed",
+            "temperature",
+            "top_k",
+            "top_p",
+            "reasoning_effort"
+          ],
+          "pricing": {
+            "input": 0.3,
+            "output": 1.2,
+            "input_cache_read": 0.04
+          }
+        },
+        {
+          "provider": "io-net",
+          "status": "live",
+          "context_length": 262144,
+          "is_free": false,
+          "supports_tools": true,
+          "supports_structured_output": true,
+          "first_token_latency_ms": 1319,
+          "throughput": 76,
+          "is_model_author": false,
+          "provider_name": "Io Net",
+          "uptime_last_day_percent": 100,
+          "quantization": "fp4",
+          "max_completion_tokens": 65536,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "seed",
+            "stop",
+            "top_k",
+            "top_p",
+            "presence_penalty",
+            "frequency_penalty",
+            "repetition_penalty",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs",
+            "reasoning_effort"
+          ],
+          "pricing": {
+            "input": 0.3,
+            "output": 1.2,
+            "input_cache_read": 0.04
+          }
+        }
+      ]
+    }
+  ]
+}

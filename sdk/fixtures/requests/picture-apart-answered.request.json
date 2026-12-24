@@ -1,0 +1,29 @@
+{
+  "input": [
+    {
+      "role": "user",
+      "content": "look"
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": "data:image/avif;base64,iVBORw0KGgo="
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Recent chats: none"
+    },
+    {
+      "role": "assistant",
+      "content": "ok"
+    },
+    {
+      "role": "user",
+      "content": "and now?"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.huggingface",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Hugging Face",
+      "zh_CN": "Hugging Face"
+    },
+    "summary": {
+      "en": "Use Hugging Face models with your own API key.",
+      "zh_CN": "使用你自己的 API 密钥访问 Hugging Face 模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "https://router.huggingface.co"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "huggingface",
+        "name": {
+          "en": "Hugging Face",
+          "zh_CN": "Hugging Face"
+        },
+        "supports": ["responses", "chat"],
+        "offers": ["chat", "vision"]
+      }
+    ]
+  }
+}

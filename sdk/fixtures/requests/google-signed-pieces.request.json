@@ -1,0 +1,81 @@
+{
+  "model": "m",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "go"
+        }
+      ]
+    },
+    {
+      "type": "reasoning",
+      "id": "item_00000000000040008000000000000002",
+      "summary": [
+        {
+          "type": "summary_text",
+          "text": "one two three four five"
+        }
+      ],
+      "encrypted_content": "athena.v1.eyJyZWFzb25pbmciOlt7InRleHQiOiJvbmUgIn0seyJ0ZXh0IjoidHdvICIsIm1ldGFkYXRhIjp7Imdvb2dsZSI6eyJ0aG91Z2h0U2lnbmF0dXJlIjoiVCsvMj09In19fSx7InRleHQiOiJ0aHJlZSAifSx7InRleHQiOiJmb3VyICIsIm1ldGFkYXRhIjp7Imdvb2dsZSI6eyJ0aG91Z2h0U2lnbmF0dXJlIjoiVCsvND09In19fSx7InRleHQiOiJmaXZlIiwibWV0YWRhdGEiOnsiZ29vZ2xlIjp7InRob3VnaHRTaWduYXR1cmUiOiJUKy80PT0ifX19XX0"
+    },
+    {
+      "type": "message",
+      "id": "item_00000000000040008000000000000003",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "a b c d",
+          "annotations": [],
+          "logprobs": []
+        }
+      ]
+    },
+    {
+      "type": "function_call",
+      "id": "item_00000000000040008000000000000004",
+      "call_id": "f1",
+      "name": "read",
+      "arguments": "{\"url\":\"a\"}"
+    },
+    {
+      "type": "reasoning",
+      "id": "item_00000000000040008000000000000005",
+      "summary": [],
+      "encrypted_content": "athena.v1.eyJ0b29sQ2FsbHMiOnsiZjEiOnsiZ29vZ2xlIjp7InRob3VnaHRTaWduYXR1cmUiOiJDb1FCYSsvMz09In19fSwidGV4dHMiOnsiaXRlbV8wMDAwMDAwMDAwMDA0MDAwODAwMDAwMDAwMDAwMDAwMyI6W3sibGVuZ3RoIjoyfSx7Imxlbmd0aCI6MiwibWV0YWRhdGEiOnsiZ29vZ2xlIjp7InRob3VnaHRTaWduYXR1cmUiOiJYKy8yPT0ifX19LHsibGVuZ3RoIjoyLCJtZXRhZGF0YSI6eyJnb29nbGUiOnsidGhvdWdodFNpZ25hdHVyZSI6IlgrLzI9PSJ9fX0seyJsZW5ndGgiOjF9XX19"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "f1",
+      "output": "result f1"
+    }
+  ],
+  "stream": true,
+  "store": false,
+  "include": ["reasoning.encrypted_content"],
+  "reasoning": {
+    "effort": "medium",
+    "summary": "auto"
+  },
+  "parallel_tool_calls": false,
+  "tools": [
+    {
+      "type": "function",
+      "name": "read",
+      "description": "Read a page",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

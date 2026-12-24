@@ -1,0 +1,72 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.openai-compatible",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "OpenAI-compatible",
+      "zh_CN": "OpenAI 兼容"
+    },
+    "summary": {
+      "en": "Connect any service that speaks the OpenAI format.",
+      "zh_CN": "接入任何 OpenAI 格式的服务。"
+    },
+    "category": "local"
+  },
+  "main": "plugin.js",
+  "contributes": {
+    "providers": [
+      {
+        "id": "openai-compatible",
+        "name": {
+          "en": "OpenAI-compatible",
+          "zh_CN": "OpenAI 兼容"
+        },
+        "supports": ["responses", "chat", "embeddings", "images", "images.edit"],
+        "offers": ["chat", "vision", "embedding", "image"],
+        "instances": {
+          "fields": {
+            "name": {
+              "type": "text",
+              "label": {
+                "en": "Connection name",
+                "zh_CN": "连接名称"
+              }
+            },
+            "baseUrl": {
+              "type": "url",
+              "required": true,
+              "label": {
+                "en": "Base URL",
+                "zh_CN": "服务地址"
+              }
+            },
+            "apiKey": {
+              "type": "secret",
+              "sendTo": "baseUrl",
+              "label": {
+                "en": "API key",
+                "zh_CN": "API 密钥"
+              }
+            },
+            "format": {
+              "type": "select",
+              "label": {
+                "en": "API format",
+                "zh_CN": "API 格式"
+              },
+              "description": {
+                "en": "Choose Auto to detect the supported API format.",
+                "zh_CN": "选择 auto 自动检测支持的 API 格式。"
+              },
+              "options": ["auto", "responses", "chat"]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

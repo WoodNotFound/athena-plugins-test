@@ -1,0 +1,39 @@
+# Contributing
+
+Thank you for helping. Mistakes in our plugins, new vendors and your own plugins
+are all welcome.
+
+- **A mistake in a plugin**: open an issue with the plugin's version and what the
+  vendor said, or a pull request. Leave out keys and conversations.
+- **Your own plugin**: it goes to `community/`; read
+  [community/README.md](community/README.md), and
+  [docs/model-providers.md](docs/model-providers.md) or
+  [docs/tool-plugins.md](docs/tool-plugins.md).
+- **`shared/`, `sdk/` and `tools/`**: open an issue first. A change here can
+  concern every plugin and Athena itself.
+
+## Before you open a pull request
+
+```bash
+pnpm install
+pnpm format
+pnpm lint
+pnpm type-check
+pnpm test
+pnpm check
+```
+
+`pnpm check` packs every plugin and compares it with what is published. It says
+which plugins need a higher version, and which change needs a new major one.
+
+## Rules for the code
+
+- A plugin uses its own folder, `shared/`, the SDK, `@ai-sdk/*` and Node's own
+  modules. It never uses another plugin.
+- Dependencies have exact versions, and nothing they bring runs during the
+  install.
+- No model name in code, no `console`, no global `fetch`.
+- A test uses no real key, no real vendor and no person's data.
+- Code, comments and commit messages are in English.
+
+Contributions are under the [Apache License 2.0](LICENSE).

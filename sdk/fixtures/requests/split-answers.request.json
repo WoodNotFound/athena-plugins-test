@@ -1,0 +1,43 @@
+{
+  "input": [
+    {
+      "role": "system",
+      "content": "S"
+    },
+    {
+      "role": "user",
+      "content": "look"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello."
+    },
+    {
+      "role": "assistant",
+      "content": "Another note."
+    },
+    {
+      "role": "assistant",
+      "content": "Reading."
+    },
+    {
+      "type": "function_call",
+      "call_id": "c1",
+      "name": "read",
+      "arguments": "{\"url\":\"a\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "c1",
+      "output": "result c1"
+    },
+    {
+      "role": "assistant",
+      "content": "Done."
+    },
+    {
+      "role": "user",
+      "content": "thanks"
+    }
+  ]
+}

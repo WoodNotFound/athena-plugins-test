@@ -1,0 +1,50 @@
+{
+  "manifestVersion": 1,
+  "id": "community.your-name.your-tool",
+  "version": "1.0.0",
+  "engines": { "athenaPluginApi": "^1.1.0" },
+  "meta": {
+    "name": { "en": "Example Dictionary", "zh_CN": "示例词典" },
+    "summary": {
+      "en": "Look up what a word means.",
+      "zh_CN": "查一个词的意思。"
+    },
+    "category": "search"
+  },
+  "main": "index.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "required": true,
+      "sendTo": "https://api.example.com",
+      "label": { "en": "API key", "zh_CN": "API 密钥" },
+      "description": {
+        "en": "Kept on this Mac and sent only to Example.",
+        "zh_CN": "保存在这台 Mac 上，只发给 Example。"
+      }
+    }
+  },
+  "contributes": {
+    "toolSummary": "Look up the meaning of English words.",
+    "tools": [
+      {
+        "name": "look_up_word",
+        "title": { "en": "Look up a word", "zh_CN": "查单词" },
+        "description": "Returns what an English word means.",
+        "effect": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "description": "One word, in its basic form."
+            }
+          },
+          "required": ["word"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

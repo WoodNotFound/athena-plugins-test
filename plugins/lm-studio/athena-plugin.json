@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.lm-studio",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "LM Studio",
+      "zh_CN": "LM Studio"
+    },
+    "summary": {
+      "en": "Use models served by LM Studio on your Mac or another computer.",
+      "zh_CN": "使用自己电脑上的 LM Studio 模型。"
+    },
+    "category": "local"
+  },
+  "main": "provider.js",
+  "settings": {
+    "baseUrl": {
+      "type": "url",
+      "label": {
+        "en": "Base URL",
+        "zh_CN": "服务地址"
+      },
+      "description": {
+        "en": "Start the server in LM Studio first. This Mac must be able to reach it.",
+        "zh_CN": "先在 LM Studio 里启动服务器，并确认这台电脑能访问。"
+      },
+      "default": "http://127.0.0.1:1234",
+      "required": true
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "description": {
+        "en": "Only needed if you turned on authentication in LM Studio.",
+        "zh_CN": "只有在 LM Studio 里开了身份验证才需要填。"
+      },
+      "sendTo": "baseUrl"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "lm-studio",
+        "name": {
+          "en": "LM Studio",
+          "zh_CN": "LM Studio"
+        },
+        "supports": ["responses", "chat", "embeddings"],
+        "offers": ["chat", "vision", "embedding"]
+      }
+    ]
+  }
+}

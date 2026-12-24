@@ -1,0 +1,115 @@
+{
+  "model": "vendor/model",
+  "input": [
+    {
+      "type": "message",
+      "role": "system",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "You read pages"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "read it"
+        }
+      ]
+    },
+    {
+      "type": "reasoning",
+      "summary": [],
+      "encrypted_content": "athena.v1.eyJyZWFzb25pbmciOlt7InRleHQiOiJUIiwibWV0YWRhdGEiOnsiYW50aHJvcGljIjp7InNpZ25hdHVyZSI6InMifX19XX0",
+      "id": "rs_1"
+    },
+    {
+      "type": "message",
+      "id": "msg_1",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Reading."
+        }
+      ],
+      "phase": "commentary"
+    },
+    {
+      "type": "function_call",
+      "call_id": "c1",
+      "name": "read",
+      "arguments": "{\"url\":\"a\"}",
+      "id": "fc_1"
+    },
+    {
+      "type": "function_call",
+      "call_id": "c2",
+      "name": "read",
+      "arguments": "{}",
+      "id": "fc_2"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "c1",
+      "output": "result c1"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "c2",
+      "output": "result c2"
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "The image returned by tool call c1:"
+        },
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,iVBORw0KGgo="
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Finish now"
+        }
+      ]
+    }
+  ],
+  "stream": true,
+  "store": false,
+  "include": ["reasoning.encrypted_content"],
+  "reasoning": {
+    "effort": "medium",
+    "summary": "auto"
+  },
+  "parallel_tool_calls": false,
+  "tools": [
+    {
+      "type": "function",
+      "name": "read",
+      "description": "Read a page",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

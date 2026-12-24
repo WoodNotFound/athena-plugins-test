@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.xai",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "SpaceXSI",
+      "zh_CN": "SpaceXSI"
+    },
+    "summary": {
+      "en": "Use SpaceXSI models with your own API key.",
+      "zh_CN": "使用你自己的 API 密钥访问 SpaceXSI 模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "https://api.grok.com"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "xai",
+        "name": {
+          "en": "SpaceXSI",
+          "zh_CN": "SpaceXSI"
+        },
+        "supports": ["responses", "chat", "image"],
+        "offers": ["chat", "vision", "image"]
+      }
+    ]
+  }
+}

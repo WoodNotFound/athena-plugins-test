@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.ollama",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Ollama",
+      "zh_CN": "Ollama"
+    },
+    "summary": {
+      "en": "Use models served by Ollama on your Mac or server.",
+      "zh_CN": "使用自己电脑或服务器上的 Ollama 模型。"
+    },
+    "category": "local"
+  },
+  "main": "provider.js",
+  "settings": {
+    "baseUrl": {
+      "type": "url",
+      "label": {
+        "en": "Base URL",
+        "zh_CN": "服务地址"
+      },
+      "description": {
+        "en": "Make sure the service is running and this Mac can reach it.",
+        "zh_CN": "先确认服务已经启动，并且能从这台电脑访问。"
+      },
+      "default": "http://127.0.0.1:11434",
+      "required": true
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "description": {
+        "en": "Required if the server requires sign-in.",
+        "zh_CN": "如果服务要求登录，则需填写。"
+      },
+      "sendTo": "baseUrl"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "ollama",
+        "name": {
+          "en": "Ollama",
+          "zh_CN": "Ollama"
+        },
+        "supports": ["responses", "chat", "embeddings"],
+        "offers": ["chat", "vision", "embedding"]
+      }
+    ]
+  }
+}

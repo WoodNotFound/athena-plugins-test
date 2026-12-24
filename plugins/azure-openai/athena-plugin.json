@@ -1,0 +1,68 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.azure-openai",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Azure OpenAI",
+      "zh_CN": "Azure OpenAI"
+    },
+    "summary": {
+      "en": "Use models deployed in your Azure resource.",
+      "zh_CN": "使用你在 Azure 资源中部署的模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "endpoint": {
+      "type": "url",
+      "required": true,
+      "label": {
+        "en": "Resource endpoint",
+        "zh_CN": "资源终结点"
+      },
+      "description": {
+        "en": "HTTPS resource address, optionally ending in /openai/v1.",
+        "zh_CN": "HTTPS 资源地址，可带 /openai/v1 后缀。"
+      }
+    },
+    "apiKey": {
+      "type": "secret",
+      "required": true,
+      "sendTo": "endpoint",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      }
+    },
+    "deployments": {
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Deployments",
+        "zh_CN": "部署"
+      },
+      "description": {
+        "en": "Separate deployment names by commas or newlines. Use deployment=model for known capabilities. A name alone is offered for conversation with unknown capabilities.",
+        "zh_CN": "部署名以逗号或换行分隔。用 部署名=模型名 匹配能力。仅填写部署名时只提供对话，其他能力未知。"
+      }
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "azure-openai",
+        "name": {
+          "en": "Azure OpenAI",
+          "zh_CN": "Azure OpenAI"
+        },
+        "supports": ["responses", "chat", "embeddings", "images", "images.edit"],
+        "offers": ["chat", "vision", "embedding", "image"]
+      }
+    ]
+  }
+}

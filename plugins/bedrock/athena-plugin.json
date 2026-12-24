@@ -1,0 +1,294 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.bedrock",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Amazon Bedrock",
+      "zh_CN": "Amazon Bedrock"
+    },
+    "summary": {
+      "en": "Use Amazon Bedrock models with your API key.",
+      "zh_CN": "用自己的 API Key 使用 Amazon Bedrock 模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "region": {
+      "type": "select",
+      "label": {
+        "en": "Region",
+        "zh_CN": "区域"
+      },
+      "required": true,
+      "options": [
+        {
+          "value": "us-east-1",
+          "label": {
+            "en": "us-east-1",
+            "zh_CN": "us-east-1"
+          },
+          "origin": "https://bedrock-runtime.us-east-1.amazonaws.com"
+        },
+        {
+          "value": "af-south-1",
+          "label": {
+            "en": "af-south-1",
+            "zh_CN": "af-south-1"
+          },
+          "origin": "https://bedrock-runtime.af-south-1.amazonaws.com"
+        },
+        {
+          "value": "ap-east-1",
+          "label": {
+            "en": "ap-east-1",
+            "zh_CN": "ap-east-1"
+          },
+          "origin": "https://bedrock-runtime.ap-east-1.amazonaws.com"
+        },
+        {
+          "value": "ap-northeast-1",
+          "label": {
+            "en": "ap-northeast-1",
+            "zh_CN": "ap-northeast-1"
+          },
+          "origin": "https://bedrock-runtime.ap-northeast-1.amazonaws.com"
+        },
+        {
+          "value": "ap-northeast-2",
+          "label": {
+            "en": "ap-northeast-2",
+            "zh_CN": "ap-northeast-2"
+          },
+          "origin": "https://bedrock-runtime.ap-northeast-2.amazonaws.com"
+        },
+        {
+          "value": "ap-northeast-3",
+          "label": {
+            "en": "ap-northeast-3",
+            "zh_CN": "ap-northeast-3"
+          },
+          "origin": "https://bedrock-runtime.ap-northeast-3.amazonaws.com"
+        },
+        {
+          "value": "ap-south-1",
+          "label": {
+            "en": "ap-south-1",
+            "zh_CN": "ap-south-1"
+          },
+          "origin": "https://bedrock-runtime.ap-south-1.amazonaws.com"
+        },
+        {
+          "value": "ap-south-2",
+          "label": {
+            "en": "ap-south-2",
+            "zh_CN": "ap-south-2"
+          },
+          "origin": "https://bedrock-runtime.ap-south-2.amazonaws.com"
+        },
+        {
+          "value": "ap-southeast-1",
+          "label": {
+            "en": "ap-southeast-1",
+            "zh_CN": "ap-southeast-1"
+          },
+          "origin": "https://bedrock-runtime.ap-southeast-1.amazonaws.com"
+        },
+        {
+          "value": "ap-southeast-2",
+          "label": {
+            "en": "ap-southeast-2",
+            "zh_CN": "ap-southeast-2"
+          },
+          "origin": "https://bedrock-runtime.ap-southeast-2.amazonaws.com"
+        },
+        {
+          "value": "ap-southeast-3",
+          "label": {
+            "en": "ap-southeast-3",
+            "zh_CN": "ap-southeast-3"
+          },
+          "origin": "https://bedrock-runtime.ap-southeast-3.amazonaws.com"
+        },
+        {
+          "value": "ap-southeast-4",
+          "label": {
+            "en": "ap-southeast-4",
+            "zh_CN": "ap-southeast-4"
+          },
+          "origin": "https://bedrock-runtime.ap-southeast-4.amazonaws.com"
+        },
+        {
+          "value": "ap-southeast-5",
+          "label": {
+            "en": "ap-southeast-5",
+            "zh_CN": "ap-southeast-5"
+          },
+          "origin": "https://bedrock-runtime.ap-southeast-5.amazonaws.com"
+        },
+        {
+          "value": "ap-southeast-7",
+          "label": {
+            "en": "ap-southeast-7",
+            "zh_CN": "ap-southeast-7"
+          },
+          "origin": "https://bedrock-runtime.ap-southeast-7.amazonaws.com"
+        },
+        {
+          "value": "ca-central-1",
+          "label": {
+            "en": "ca-central-1",
+            "zh_CN": "ca-central-1"
+          },
+          "origin": "https://bedrock-runtime.ca-central-1.amazonaws.com"
+        },
+        {
+          "value": "ca-west-1",
+          "label": {
+            "en": "ca-west-1",
+            "zh_CN": "ca-west-1"
+          },
+          "origin": "https://bedrock-runtime.ca-west-1.amazonaws.com"
+        },
+        {
+          "value": "eu-central-1",
+          "label": {
+            "en": "eu-central-1",
+            "zh_CN": "eu-central-1"
+          },
+          "origin": "https://bedrock-runtime.eu-central-1.amazonaws.com"
+        },
+        {
+          "value": "eu-central-2",
+          "label": {
+            "en": "eu-central-2",
+            "zh_CN": "eu-central-2"
+          },
+          "origin": "https://bedrock-runtime.eu-central-2.amazonaws.com"
+        },
+        {
+          "value": "eu-north-1",
+          "label": {
+            "en": "eu-north-1",
+            "zh_CN": "eu-north-1"
+          },
+          "origin": "https://bedrock-runtime.eu-north-1.amazonaws.com"
+        },
+        {
+          "value": "eu-south-1",
+          "label": {
+            "en": "eu-south-1",
+            "zh_CN": "eu-south-1"
+          },
+          "origin": "https://bedrock-runtime.eu-south-1.amazonaws.com"
+        },
+        {
+          "value": "eu-south-2",
+          "label": {
+            "en": "eu-south-2",
+            "zh_CN": "eu-south-2"
+          },
+          "origin": "https://bedrock-runtime.eu-south-2.amazonaws.com"
+        },
+        {
+          "value": "eu-west-1",
+          "label": {
+            "en": "eu-west-1",
+            "zh_CN": "eu-west-1"
+          },
+          "origin": "https://bedrock-runtime.eu-west-1.amazonaws.com"
+        },
+        {
+          "value": "eu-west-2",
+          "label": {
+            "en": "eu-west-2",
+            "zh_CN": "eu-west-2"
+          },
+          "origin": "https://bedrock-runtime.eu-west-2.amazonaws.com"
+        },
+        {
+          "value": "eu-west-3",
+          "label": {
+            "en": "eu-west-3",
+            "zh_CN": "eu-west-3"
+          },
+          "origin": "https://bedrock-runtime.eu-west-3.amazonaws.com"
+        },
+        {
+          "value": "il-central-1",
+          "label": {
+            "en": "il-central-1",
+            "zh_CN": "il-central-1"
+          },
+          "origin": "https://bedrock-runtime.il-central-1.amazonaws.com"
+        },
+        {
+          "value": "me-central-1",
+          "label": {
+            "en": "me-central-1",
+            "zh_CN": "me-central-1"
+          },
+          "origin": "https://bedrock-runtime.me-central-1.amazonaws.com"
+        },
+        {
+          "value": "me-south-1",
+          "label": {
+            "en": "me-south-1",
+            "zh_CN": "me-south-1"
+          },
+          "origin": "https://bedrock-runtime.me-south-1.amazonaws.com"
+        },
+        {
+          "value": "sa-east-1",
+          "label": {
+            "en": "sa-east-1",
+            "zh_CN": "sa-east-1"
+          },
+          "origin": "https://bedrock-runtime.sa-east-1.amazonaws.com"
+        },
+        {
+          "value": "us-east-2",
+          "label": {
+            "en": "us-east-2",
+            "zh_CN": "us-east-2"
+          },
+          "origin": "https://bedrock-runtime.us-east-2.amazonaws.com"
+        },
+        {
+          "value": "us-west-2",
+          "label": {
+            "en": "us-west-2",
+            "zh_CN": "us-west-2"
+          },
+          "origin": "https://bedrock-runtime.us-west-2.amazonaws.com"
+        }
+      ]
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "region"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "bedrock",
+        "name": {
+          "en": "Amazon Bedrock",
+          "zh_CN": "Amazon Bedrock"
+        },
+        "supports": ["responses", "chat"],
+        "offers": ["chat", "vision"]
+      }
+    ]
+  }
+}

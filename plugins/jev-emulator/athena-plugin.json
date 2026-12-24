@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.jev-emulator",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "LLM Jev emulator",
+      "zh_CN": "用 LLM 模拟 Jev"
+    },
+    "summary": {
+      "en": "Uses another model in place of Jev when you have no Jev.",
+      "zh_CN": "没有 Jev 时，用别的模型代替。"
+    },
+    "category": "decision"
+  },
+  "main": "provider.js",
+  "settings": {
+    "base": {
+      "type": "modelChoice",
+      "needs": ["text"],
+      "required": true,
+      "label": {
+        "en": "Base model",
+        "zh_CN": "基础模型"
+      },
+      "description": {
+        "en": "Model used to emulate decisions.",
+        "zh_CN": "用于模拟判断的模型。"
+      }
+    },
+    "boxConvention": {
+      "type": "select",
+      "options": ["px", "n1000"],
+      "label": {
+        "en": "Box coordinate format",
+        "zh_CN": "边界框坐标格式"
+      },
+      "description": {
+        "en": "Pixel coordinates or normalized coordinates from 0 to 1000.",
+        "zh_CN": "像素坐标或 0 到 1000 的归一化坐标。"
+      }
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "jev-emulator",
+        "name": {
+          "en": "LLM Jev emulator",
+          "zh_CN": "用 LLM 模拟 Jev"
+        },
+        "supports": ["decisions"],
+        "offers": ["decision"]
+      }
+    ]
+  }
+}

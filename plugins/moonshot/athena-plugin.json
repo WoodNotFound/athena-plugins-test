@@ -1,0 +1,70 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.moonshot",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Moonshot",
+      "zh_CN": "月之暗面"
+    },
+    "summary": {
+      "en": "Use Moonshot models with an API key.",
+      "zh_CN": "使用月之暗面模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "site": {
+      "type": "select",
+      "label": {
+        "en": "Site",
+        "zh_CN": "站点"
+      },
+      "required": true,
+      "options": [
+        {
+          "value": "cn",
+          "label": {
+            "en": "China",
+            "zh_CN": "中国站"
+          },
+          "origin": "https://api.moonshot.cn"
+        },
+        {
+          "value": "intl",
+          "label": {
+            "en": "International",
+            "zh_CN": "国际站"
+          },
+          "origin": "https://api.moonshot.ai"
+        }
+      ]
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "site"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "moonshot",
+        "name": {
+          "en": "Moonshot",
+          "zh_CN": "月之暗面"
+        },
+        "supports": ["responses", "chat"],
+        "offers": ["chat", "vision"]
+      }
+    ]
+  }
+}

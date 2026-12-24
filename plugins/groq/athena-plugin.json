@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.groq",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Groq",
+      "zh_CN": "Groq"
+    },
+    "summary": {
+      "en": "Use Groq models with your own API key.",
+      "zh_CN": "使用你自己的 API 密钥访问 Groq 模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "https://api.groq.com"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "groq",
+        "name": {
+          "en": "Groq",
+          "zh_CN": "Groq"
+        },
+        "supports": ["responses", "chat", "transcribe"],
+        "offers": ["chat", "listen"]
+      }
+    ]
+  }
+}

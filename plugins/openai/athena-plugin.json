@@ -1,0 +1,48 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.openai",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "OpenAI",
+      "zh_CN": "OpenAI"
+    },
+    "summary": {
+      "en": "Use OpenAI models with your own API key.",
+      "zh_CN": "用自己的 API Key 使用 OpenAI 模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "required": true,
+      "sendTo": "https://api.openai.com",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "description": {
+        "en": "Create a key at https://platform.openai.com/api-keys.",
+        "zh_CN": "在 https://platform.openai.com/api-keys 创建密钥。"
+      }
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "openai",
+        "name": {
+          "en": "OpenAI",
+          "zh_CN": "OpenAI"
+        },
+        "supports": ["responses", "chat", "embeddings", "images", "images.edit", "speech"],
+        "offers": ["chat", "vision", "embedding", "image", "speech"]
+      }
+    ]
+  }
+}

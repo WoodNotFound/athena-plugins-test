@@ -1,0 +1,175 @@
+{
+  "openai": {
+    "models": {
+      "gpt-4o-mini": {
+        "id": "gpt-4o-mini",
+        "modalities": {
+          "input": ["text", "image", "pdf"],
+          "output": ["text"]
+        },
+        "tool_call": true,
+        "limit": {
+          "context": 128000,
+          "output": 16384
+        }
+      },
+      "gpt-image-2": {
+        "id": "gpt-image-2",
+        "modalities": {
+          "input": ["text", "image"],
+          "output": ["image"]
+        },
+        "tool_call": false,
+        "limit": {
+          "context": 0,
+          "input": 0,
+          "output": 0
+        }
+      },
+      "text-embedding-3-small": {
+        "id": "text-embedding-3-small",
+        "modalities": {
+          "input": ["text"],
+          "output": ["text"]
+        },
+        "tool_call": false,
+        "limit": {
+          "context": 8191,
+          "output": 1536
+        }
+      }
+    }
+  },
+  "azure": {
+    "models": {
+      "gpt-4o-mini": {
+        "id": "gpt-4o-mini",
+        "modalities": {
+          "input": ["text", "image", "pdf"],
+          "output": ["text"]
+        },
+        "tool_call": true,
+        "limit": {
+          "context": 128000,
+          "output": 16384
+        }
+      },
+      "text-embedding-3-small": {
+        "id": "text-embedding-3-small",
+        "modalities": {
+          "input": ["text"],
+          "output": ["text"]
+        },
+        "tool_call": false,
+        "limit": {
+          "context": 8192,
+          "output": 1536
+        }
+      }
+    }
+  },
+  "google": {
+    "models": {
+      "gemini-3.1-pro-preview": {
+        "id": "gemini-3.1-pro-preview",
+        "modalities": {
+          "input": ["text", "image", "video", "audio", "pdf"],
+          "output": ["text"]
+        },
+        "tool_call": true,
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      },
+      "gemini-3-flash-preview": {
+        "id": "gemini-3-flash-preview",
+        "modalities": {
+          "input": ["text", "image", "video", "audio", "pdf"],
+          "output": ["text"]
+        },
+        "tool_call": true,
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
+  },
+  "concentrate": {
+    "models": {
+      "gemini-3.1-pro-preview": {
+        "id": "gemini-3.1-pro-preview",
+        "modalities": {
+          "input": ["text", "image", "pdf"],
+          "output": ["text"]
+        },
+        "tool_call": true,
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
+  },
+  "xai": {
+    "models": {
+      "grok-4.6": {
+        "id": "grok-4.6",
+        "modalities": {
+          "input": ["text", "image", "pdf"],
+          "output": ["text"]
+        },
+        "tool_call": true,
+        "limit": {
+          "context": 500000,
+          "output": 500000
+        }
+      },
+      "grok-imagine-video": {
+        "id": "grok-imagine-video",
+        "modalities": {
+          "input": ["text", "image", "video"],
+          "output": ["video"]
+        },
+        "tool_call": false,
+        "limit": {
+          "context": 0,
+          "output": 0
+        }
+      }
+    }
+  },
+  "azure-cognitive-services": {
+    "models": {
+      "grok-4.6": {
+        "id": "grok-4.6",
+        "modalities": {
+          "input": ["text", "image"],
+          "output": ["text"]
+        },
+        "tool_call": true,
+        "limit": {
+          "context": 200000,
+          "output": 128000
+        }
+      }
+    }
+  },
+  "kilo": {
+    "models": {
+      "google/gemma-4-26b-a4b-it:tee": {
+        "id": "google/gemma-4-26b-a4b-it:tee",
+        "modalities": {
+          "input": ["image", "text", "video"],
+          "output": ["text"]
+        },
+        "tool_call": true,
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "athena-plugins",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build:dist": "tsx tools/build-dist.mts",
+    "check": "tsx tools/check.mts",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "package": "tsx tools/pack.mts",
+    "release": "tsx tools/release.mts",
+    "test": "tsx --test \"{plugins,community,shared}/**/*.test.ts\" \"sdk/src/**/*.test.ts\" \"templates/*/src/**/*.test.ts\" \"tools/*.test.ts\" \"tests/*.test.ts\"",
+    "type-check": "tsc -p tsconfig.json && tsc -p sdk && tsc -p tools"
+  },
+  "dependencies": {
+    "@ai-sdk/amazon-bedrock": "5.0.170",
+    "@ai-sdk/anthropic": "4.0.127",
+    "@ai-sdk/baseten": "2.1.92",
+    "@ai-sdk/deepseek": "3.0.104",
+    "@ai-sdk/gateway": "4.0.178",
+    "@ai-sdk/google": "4.0.148",
+    "@ai-sdk/groq": "4.0.101",
+    "@ai-sdk/minimax": "3.0.104",
+    "@ai-sdk/moonshotai": "3.0.110",
+    "@ai-sdk/openai-compatible": "3.0.111",
+    "@ai-sdk/provider": "4.0.43",
+    "@ai-sdk/provider-utils": "5.0.98",
+    "@ai-sdk/xai": "5.0.69",
+    "@ai-sdk/zai": "3.0.75",
+    "@phi-ai/athena-plugin-sdk": "workspace:*",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.17",
+    "fflate": "0.8.2",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tsx": "4.23.1",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.15.0"
+}

@@ -1,0 +1,9 @@
+node_modules/
+.cache/
+/dist/
+/work/
+.DS_Store
+*.pem
+*.athenapkg
+*.tgz
+.env*

@@ -1,0 +1,73 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.web-search",
+  "version": "1.0.0",
+  "engines": { "athenaPluginApi": "^1.1.0" },
+  "meta": {
+    "name": { "en": "Tavily Web Search", "zh_CN": "Tavily 网页搜索" },
+    "summary": {
+      "en": "Search the web with your own Tavily API key.",
+      "zh_CN": "用你自己的 Tavily API Key 搜索网页。"
+    },
+    "category": "search"
+  },
+  "main": "index.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "required": true,
+      "sendTo": "https://api.tavily.com",
+      "label": { "en": "API key", "zh_CN": "API 密钥" },
+      "description": {
+        "en": "Kept on this Mac and sent only to Tavily.",
+        "zh_CN": "保存在这台 Mac 上，只发给 Tavily。"
+      }
+    }
+  },
+  "contributes": {
+    "toolSummary": "Search the web with Tavily, on the person's own account.",
+    "tools": [
+      {
+        "name": "search",
+        "title": { "en": "Search the web", "zh_CN": "搜索网页" },
+        "description": "Searches the web and returns the best pages, each with its title, address, date when known, and the passages that fit the query. Each search costs the person one credit of their Tavily account. The passages are excerpts: open the page when more of it is needed.",
+        "effect": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What to look for, in the language the pages are likely to be in. Leave out private details the search does not need."
+            },
+            "topic": {
+              "type": "string",
+              "enum": ["general", "news", "finance"],
+              "description": "news is for current events in the mainstream media. Without it the search is general."
+            },
+            "time_range": {
+              "type": "string",
+              "enum": ["day", "week", "month", "year"],
+              "description": "Only pages published this recently. Pages without a known date are kept. Not for pages that are updated all the time, such as weather or prices: they keep an old date."
+            },
+            "include_domains": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1,
+              "maxItems": 20,
+              "description": "Only results from these sites, such as example.com."
+            },
+            "max_results": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "How many pages to return. 5 without it."
+            }
+          },
+          "required": ["query"],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

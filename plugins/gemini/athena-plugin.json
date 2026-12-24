@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.gemini",
+  "version": "1.0.0",
+  "engines": { "athenaPluginApi": "^1.0.0" },
+  "meta": {
+    "name": { "en": "Gemini", "zh_CN": "Gemini" },
+    "summary": {
+      "en": "Use Google's Gemini models with your own API key.",
+      "zh_CN": "用自己的 API Key 使用 Google Gemini 模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "label": { "en": "API key", "zh_CN": "API 密钥" },
+      "required": true,
+      "sendTo": "https://generativelanguage.googleapis.com"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "gemini",
+        "name": { "en": "Gemini", "zh_CN": "Gemini" },
+        "supports": ["responses", "chat", "embeddings", "image"],
+        "offers": ["chat", "vision", "embedding", "image"]
+      }
+    ]
+  }
+}

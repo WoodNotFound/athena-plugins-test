@@ -1,0 +1,62 @@
+{
+  "data": [
+    {
+      "id": "openai/gpt-4o-mini",
+      "architecture": { "input_modalities": ["text", "image", "file"] },
+      "supported_parameters": [
+        "frequency_penalty",
+        "logit_bias",
+        "logprobs",
+        "max_completion_tokens",
+        "max_tokens",
+        "prediction",
+        "presence_penalty",
+        "response_format",
+        "seed",
+        "stop",
+        "structured_outputs",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_logprobs",
+        "top_p",
+        "web_search_options"
+      ],
+      "context_length": 128000,
+      "endpoints": [
+        "/api/v1/chat/completions",
+        "/api/v1/completions",
+        "/api/v1/messages",
+        "/api/v1/responses"
+      ]
+    },
+    {
+      "id": "baai/bge-m3",
+      "architecture": { "input_modalities": ["text"] },
+      "supported_parameters": [],
+      "context_length": 8194,
+      "endpoints": ["/api/v1/embeddings"]
+    },
+    {
+      "id": "openai/gpt-image-2",
+      "architecture": { "input_modalities": ["text", "image"] },
+      "supported_parameters": ["max_tokens", "response_format", "seed", "structured_outputs"],
+      "context_length": 400000,
+      "endpoints": ["/api/v1/images"]
+    },
+    {
+      "id": "typesafe/jev-1.14",
+      "architecture": { "input_modalities": ["text", "image"] },
+      "supported_parameters": [],
+      "context_length": 262144,
+      "endpoints": ["/api/v1/decisions"]
+    },
+    {
+      "id": "typesafe/jev-1.16",
+      "architecture": { "input_modalities": ["text", "image"] },
+      "supported_parameters": [],
+      "context_length": 262144,
+      "endpoints": ["/api/v1/decisions"]
+    }
+  ]
+}

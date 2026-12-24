@@ -1,0 +1,72 @@
+{
+  "input": [
+    {
+      "role": "system",
+      "content": "You answer in a chat"
+    },
+    {
+      "role": "assistant",
+      "content": "Good morning"
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,iVBORw0KGgo="
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_file",
+          "file_data": "data:application/pdf;base64,JVBERg==",
+          "filename": "a.pdf"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "look"
+    },
+    {
+      "type": "function_call",
+      "call_id": "c1",
+      "name": "read",
+      "arguments": "{\"url\":\"a\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "c1",
+      "output": "result c1"
+    },
+    {
+      "type": "function_call",
+      "call_id": "c2",
+      "name": "read",
+      "arguments": "{}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "c2",
+      "output": "result c2"
+    },
+    {
+      "type": "function_call",
+      "call_id": "scratchpad_1",
+      "name": "scratchpad",
+      "arguments": "{}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "scratchpad_1",
+      "output": "recalled"
+    },
+    {
+      "role": "system",
+      "content": "Answer briefly"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.baseten",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "Baseten",
+      "zh_CN": "Baseten"
+    },
+    "summary": {
+      "en": "Use Baseten models with your own API key.",
+      "zh_CN": "使用你自己的 API 密钥访问 Baseten 模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "https://inference.baseten.co"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "baseten",
+        "name": {
+          "en": "Baseten",
+          "zh_CN": "Baseten"
+        },
+        "supports": ["responses", "chat"],
+        "offers": ["chat", "vision"]
+      }
+    ]
+  }
+}

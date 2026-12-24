@@ -1,0 +1,39 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.xiaomi-mimo",
+  "version": "1.0.0",
+  "engines": { "athenaPluginApi": "^1.0.0" },
+  "meta": {
+    "name": { "en": "Xiaomi MiMo", "zh_CN": "小米 MiMo" },
+    "summary": {
+      "en": "Use Xiaomi MiMo models with an API key.",
+      "zh_CN": "使用小米 MiMo 模型。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "baseUrl": {
+      "type": "url",
+      "required": true,
+      "default": "https://api.xiaomimimo.com/v1",
+      "label": { "en": "Base URL", "zh_CN": "服务地址" }
+    },
+    "apiKey": {
+      "type": "secret",
+      "required": true,
+      "sendTo": "baseUrl",
+      "label": { "en": "API key", "zh_CN": "API 密钥" }
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "xiaomi-mimo",
+        "name": { "en": "Xiaomi MiMo", "zh_CN": "小米 MiMo" },
+        "supports": ["responses", "chat"],
+        "offers": ["chat", "vision"]
+      }
+    ]
+  }
+}

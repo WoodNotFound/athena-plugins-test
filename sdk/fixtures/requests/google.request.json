@@ -1,0 +1,93 @@
+{
+  "model": "m",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "go"
+        }
+      ]
+    },
+    {
+      "type": "reasoning",
+      "id": "item_00000000000040008000000000000002",
+      "summary": [
+        {
+          "type": "summary_text",
+          "text": "The user wants two pages."
+        }
+      ],
+      "encrypted_content": "athena.v1.eyJyZWFzb25pbmciOlt7InRleHQiOiJUaGUgdXNlciB3YW50cyB0d28gcGFnZXMuIn1dfQ"
+    },
+    {
+      "type": "message",
+      "id": "item_00000000000040008000000000000003",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Reading both.",
+          "annotations": [],
+          "logprobs": []
+        }
+      ]
+    },
+    {
+      "type": "function_call",
+      "id": "item_00000000000040008000000000000004",
+      "call_id": "f1",
+      "name": "read",
+      "arguments": "{\"url\":\"a\"}"
+    },
+    {
+      "type": "function_call",
+      "id": "item_00000000000040008000000000000005",
+      "call_id": "f2",
+      "name": "read",
+      "arguments": "{\"url\":\"b\"}"
+    },
+    {
+      "type": "reasoning",
+      "id": "item_00000000000040008000000000000006",
+      "summary": [],
+      "encrypted_content": "athena.v1.eyJ0b29sQ2FsbHMiOnsiZjEiOnsiZ29vZ2xlIjp7InRob3VnaHRTaWduYXR1cmUiOiJDb1FCYSsvMz09In19fSwidGV4dHMiOnsiaXRlbV8wMDAwMDAwMDAwMDA0MDAwODAwMDAwMDAwMDAwMDAwMyI6W3sibGVuZ3RoIjo4LCJtZXRhZGF0YSI6eyJnb29nbGUiOnsidGhvdWdodFNpZ25hdHVyZSI6IkNvUUJhKy8xPT0ifX19LHsibGVuZ3RoIjo1LCJtZXRhZGF0YSI6eyJnb29nbGUiOnsidGhvdWdodFNpZ25hdHVyZSI6IkNvUUJhKy8yPT0ifX19XX19"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "f1",
+      "output": "result f1"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "f2",
+      "output": "result f2"
+    }
+  ],
+  "stream": true,
+  "store": false,
+  "include": ["reasoning.encrypted_content"],
+  "reasoning": {
+    "effort": "medium",
+    "summary": "auto"
+  },
+  "parallel_tool_calls": false,
+  "tools": [
+    {
+      "type": "function",
+      "name": "read",
+      "description": "Read a page",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

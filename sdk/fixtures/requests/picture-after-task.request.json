@@ -1,0 +1,32 @@
+{
+  "input": [
+    {
+      "role": "user",
+      "content": "Build me a plant app"
+    },
+    {
+      "type": "function_call",
+      "call_id": "call-02-0",
+      "name": "start_task",
+      "arguments": "{\"light\":false,\"opening\":\"On it.\",\"title\":\"Plant app\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call-02-0",
+      "output": "{\"ok\":true,\"kind\":\"started\",\"thread_id\":\"thread-1\",\"title\":\"Plant app\",\"runId\":\"run-1\"}"
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": "data:image/avif;base64,iVBORw0KGgo="
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Recent chats: none"
+    }
+  ]
+}

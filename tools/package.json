@@ -1,0 +1,27 @@
+{
+  "name": "@phi-ai/athena-plugin-tools",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./check-files": "./check-files.mts",
+    "./bundle": "./bundle.mts",
+    "./pack": "./pack.mts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "tsx --test \"*.test.ts\"",
+    "type-check": "tsc"
+  },
+  "dependencies": {
+    "@phi-ai/athena-plugin-sdk": "workspace:*",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.17",
+    "tsx": "4.23.1",
+    "typescript": "catalog:"
+  }
+}

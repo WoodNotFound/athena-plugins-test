@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.typesafe-jev",
+  "version": "1.0.0",
+  "engines": {
+    "athenaPluginApi": "^1.0.0"
+  },
+  "meta": {
+    "name": {
+      "en": "TypeSafe Jev",
+      "zh_CN": "TypeSafe Jev"
+    },
+    "summary": {
+      "en": "Use Jev directly from TypeSafe.",
+      "zh_CN": "直接使用 TypeSafe 的 Jev。"
+    },
+    "category": "decision"
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "zh_CN": "API 密钥"
+      },
+      "required": true,
+      "sendTo": "https://api.typesafe.ai"
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "typesafe-jev",
+        "name": {
+          "en": "TypeSafe Jev",
+          "zh_CN": "TypeSafe Jev"
+        },
+        "supports": ["decisions"],
+        "offers": ["decision"]
+      }
+    ]
+  }
+}

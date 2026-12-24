@@ -1,0 +1,99 @@
+{
+  "model": "m",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "go"
+        }
+      ]
+    },
+    {
+      "type": "reasoning",
+      "id": "item_00000000000040008000000000000002",
+      "summary": [
+        {
+          "type": "summary_text",
+          "text": "Two pages. 🤔 Read both."
+        }
+      ],
+      "encrypted_content": "athena.v1.eyJyZWFzb25pbmciOlt7InRleHQiOiJUd28gcGFnZXMuIPCfpJQgUmVhZCBib3RoLiIsIm1ldGFkYXRhIjp7ImFudGhyb3BpYyI6eyJzaWduYXR1cmUiOiJFcVFCQ2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3Q2srLzhBd0NrKy84QXdDaysvOEF3PT0ifX19XX0"
+    },
+    {
+      "type": "reasoning",
+      "id": "item_00000000000040008000000000000003",
+      "summary": [],
+      "encrypted_content": "athena.v1.eyJyZWFzb25pbmciOlt7InRleHQiOiIiLCJtZXRhZGF0YSI6eyJhbnRocm9waWMiOnsicmVkYWN0ZWREYXRhIjoiRW13S0FnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OUFnLyt4OT0ifX19XX0"
+    },
+    {
+      "type": "message",
+      "id": "item_00000000000040008000000000000004",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Reading both.",
+          "annotations": [],
+          "logprobs": []
+        }
+      ]
+    },
+    {
+      "type": "function_call",
+      "id": "item_00000000000040008000000000000005",
+      "call_id": "toolu_1",
+      "name": "read",
+      "arguments": "{\"url\":\"a\"}"
+    },
+    {
+      "type": "function_call",
+      "id": "item_00000000000040008000000000000006",
+      "call_id": "toolu_2",
+      "name": "read",
+      "arguments": "{\"url\":\"b\"}"
+    },
+    {
+      "type": "reasoning",
+      "id": "item_00000000000040008000000000000007",
+      "summary": [],
+      "encrypted_content": "athena.v1.eyJ0b29sQ2FsbHMiOnsidG9vbHVfMSI6eyJhbnRocm9waWMiOnsiY2FsbGVyIjp7InR5cGUiOiJkaXJlY3QifX19fX0"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_1",
+      "output": "result toolu_1"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_2",
+      "output": "result toolu_2"
+    }
+  ],
+  "stream": true,
+  "store": false,
+  "include": ["reasoning.encrypted_content"],
+  "reasoning": {
+    "effort": "medium",
+    "summary": "auto"
+  },
+  "parallel_tool_calls": false,
+  "tools": [
+    {
+      "type": "function",
+      "name": "read",
+      "description": "Read a page",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
