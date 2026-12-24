@@ -946,7 +946,8 @@ var BY_NAME = [
   "properties"
 ];
 var NAMED = ["$defs", "definitions", "patternProperties", "properties"];
-var SAME_VALUE = ["$ref", "else", "if", "not", "then"];
+var REFS = ["$ref", "$dynamicRef", "$recursiveRef"];
+var SAME_VALUE = ["$ref", "$recursiveRef", "else", "if", "not", "then"];
 var SAME_VALUE_LISTS = ["allOf", "anyOf", "oneOf"];
 var NOT_AT_THE_TOP = ["allOf", "anyOf", "enum", "not", "oneOf"];
 var MAX_DEPTH = 32;
@@ -975,8 +976,7 @@ function schemaProblem(schema) {
     ];
     const broken = patterns.find((text) => !isPattern(text));
     if (broken !== void 0) return `has the invalid pattern ${JSON.stringify(broken)}`;
-    for (const key of ["$ref", "$dynamicRef"])
-      if (typeof one[key] === "string") refs.push(one[key]);
+    for (const key of REFS) if (typeof one[key] === "string") refs.push(one[key]);
     for (const key of ["$anchor", "$dynamicAnchor"])
       if (typeof one[key] === "string") anchors.set(one[key], one);
     if (depth && one.$id !== void 0) hasId = true;
@@ -1008,7 +1008,13 @@ function schemaProblem(schema) {
     ends.set(one, false);
     const next = [
       ...SAME_VALUE.map((key) => schemaHere[key]),
-      ...SAME_VALUE_LISTS.flatMap((key) => schemaHere[key] ?? [])
+      ...SAME_VALUE_LISTS.flatMap((key) => schemaHere[key] ?? []),
+      ...["dependencies", "dependentSchemas"].flatMap(
+        (key) => (
+          // The first may name properties instead.
+          Object.values(object(schemaHere[key]) ?? {}).map(object)
+        )
+      )
     ];
     if (next.some((item) => endless(typeof item === "string" ? leadsTo(item) : item))) return true;
     ends.set(one, true);
@@ -1019,7 +1025,7 @@ function schemaProblem(schema) {
 function malformedKeyword(one) {
   const isText = (value) => typeof value === "string";
   const wrong = (keys, fits) => keys.find((key) => one[key] !== void 0 && !fits(one[key]));
-  return wrong(["$ref", "$dynamicRef"], isText) ?? wrong(["enum", ...SAME_VALUE_LISTS], (value) => Array.isArray(value) && value.length > 0) ?? wrong(["required"], (value) => Array.isArray(value) && value.every(isText)) ?? wrong(NAMED, (value) => object(value) !== void 0);
+  return wrong(REFS, isText) ?? wrong(["enum", ...SAME_VALUE_LISTS], (value) => Array.isArray(value) && value.length > 0) ?? wrong(["required"], (value) => Array.isArray(value) && value.every(isText)) ?? wrong(NAMED, (value) => object(value) !== void 0);
 }
 function isPattern(text) {
   if (typeof text !== "string") return false;
