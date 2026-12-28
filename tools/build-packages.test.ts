@@ -43,6 +43,9 @@ const packages = {} as Record<PackageName, string>;
 let everything: string;
 /** Has the tools alone. Its plugin `bot` has an SDK of its own, which is marked. */
 let toolsOnly: string;
+let bot: string;
+/** The only package that this repository does not have itself. It needs no other. */
+const JSON_SCHEMA_TYPES = { "@types/json-schema": "7.0.15" };
 const MARK = "this is the SDK of the plugin";
 
 const write = async (folder: string, name: string, content: string | object) => {
@@ -51,10 +54,32 @@ const write = async (folder: string, name: string, content: string | object) => 
   await writeFile(file, typeof content === "string" ? content : JSON.stringify(content));
 };
 
-/** Installs from files and from npm, under the same rules as this repository. */
+const ours = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+
+/**
+ * Installs from files and from npm with this repository's pnpm: another one may
+ * take a version that was published a minute ago. What its lockfile has comes in
+ * the same version, so nothing new on npm changes what is tried here.
+ */
 async function install(folder: string, dependencies: Record<string, string>): Promise<void> {
-  await write(folder, "package.json", { private: true, type: "module", dependencies });
-  await run("pnpm", ["install", "--ignore-scripts", "--ignore-workspace"], { cwd: folder, env });
+  const { packageManager } = ours;
+  await write(folder, "package.json", {
+    private: true,
+    type: "module",
+    packageManager,
+    dependencies,
+  });
+  await write(folder, "pnpm-workspace.yaml", "minimumReleaseAge: 1440\n");
+  await cp(path.join(root, "pnpm-lock.yaml"), path.join(folder, "pnpm-lock.yaml"));
+  // The lockfile is not of this package.json, which CI would refuse.
+  await run("pnpm", ["install", "--ignore-scripts", "--no-frozen-lockfile"], { cwd: folder, env });
+}
+
+/** The packages from npm in a lockfile, each as `name@version`. */
+async function lockedIn(folder: string): Promise<Set<string>> {
+  const text = await readFile(path.join(folder, "pnpm-lock.yaml"), "utf8");
+  const names = text.matchAll(/^ {2}'?(@?[^\s'@]+@\d[^\s'(]*)'?:/gm);
+  return new Set([...names].map(([, name]) => name!));
 }
 
 const command = (folder: string) => path.join(folder, "node_modules/.bin/athena-plugin");
@@ -179,7 +204,7 @@ describe("the three packages", { concurrency: true }, () => {
     everything = path.join(work, "everything");
     toolsOnly = path.join(work, "tools-only");
     const tools = { "@phi-ai/athena-plugin-tools": `file:${packages.tools}` };
-    const bot = path.join(toolsOnly, "plugins/bot");
+    bot = path.join(toolsOnly, "plugins/bot");
     await Promise.all([
       copyTemplate("tool", path.join(everything, "plugins/tool")),
       copyTemplate("im-bot", path.join(everything, "plugins/im-bot")),
@@ -188,9 +213,7 @@ describe("the three packages", { concurrency: true }, () => {
       copyTemplate("im-bot", bot),
       writePlugin(toolsOnly, "plugins/mail", sourceManifest, source),
     ]);
-    const { dependencies, devDependencies } = JSON.parse(
-      await readFile(path.join(root, "package.json"), "utf8"),
-    );
+    const { dependencies, devDependencies } = ours;
     const { ws } = dependencies;
     await Promise.all([
       install(everything, {
@@ -201,13 +224,31 @@ describe("the three packages", { concurrency: true }, () => {
         ws,
         // For the test of the types alone. The second is for those of @ai-sdk/provider.
         "@types/node": devDependencies["@types/node"],
-        "@types/json-schema": "7.0.15",
+        ...JSON_SCHEMA_TYPES,
       }),
       install(toolsOnly, tools),
       markedSdk().then((sdk) => install(bot, { "@phi-ai/athena-plugin-sdk": `file:${sdk}`, ws })),
     ]);
   });
   after(() => rm(work, { recursive: true, force: true }));
+
+  test("the folders are installed with this repository's pnpm, its 24 hours and its versions", async () => {
+    const here = await lockedIn(root);
+    for (const folder of [everything, toolsOnly, bot]) {
+      const pnpm = async (...args: string[]) =>
+        (await run("pnpm", args, { cwd: folder, env })).stdout.trim();
+      assert.equal(`pnpm@${await pnpm("--version")}`, ours.packageManager);
+      assert.equal(await pnpm("config", "get", "minimumReleaseAge"), "1440");
+      const installed = await lockedIn(folder);
+      assert.ok(installed.size > 0);
+      assert.deepEqual(
+        [...installed.difference(here)],
+        folder === everything
+          ? Object.entries(JSON_SCHEMA_TYPES).map((entry) => entry.join("@"))
+          : [],
+      );
+    }
+  });
 
   test("each template and a model plugin and a data source are checked and packed with the three packages alone", async () => {
     const pack = async (name: string) => {
@@ -385,7 +426,7 @@ describe("the three packages", { concurrency: true }, () => {
       const manifest = JSON.parse(text);
       assert.equal(path.basename(packages[name]), `athena-plugin-${name}-${manifest.version}.tgz`);
       assert.doesNotMatch(text, /workspace:|catalog:/);
-      for (const field of ["private", "scripts", "devDependencies"])
+      for (const field of ["private", "scripts", "devDependencies", "packageManager"])
         assert.equal(field in manifest, false, field);
       // Whatever it says it has is there.
       const named = [...Object.values(manifest.exports), ...Object.values(manifest.bin ?? {})]

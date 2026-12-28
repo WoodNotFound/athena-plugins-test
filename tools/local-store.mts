@@ -127,7 +127,7 @@ if (import.meta.main) {
   const folders = positionals.length ? positionals : pluginFolders(".");
   const stop = new AbortController();
   // Every time: pnpm hands on a Ctrl+C that the terminal sent here already.
-  for (const name of ["SIGINT", "SIGTERM"]) process.on(name, () => stop.abort());
+  for (const name of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(name, () => stop.abort());
   try {
     const store = await openLocalStore({ folders, port, signal: stop.signal });
     console.log(`${folders.length} plugins. Start Athena's phi-agent with:

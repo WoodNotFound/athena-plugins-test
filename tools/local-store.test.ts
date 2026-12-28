@@ -130,17 +130,22 @@ test("the command prints what Athena needs, and leaves nothing behind", async (t
   assert.deepEqual(await left(), []);
 });
 
-test("stopped while it packs, it leaves nothing behind either", async (t) => {
-  const { root, folders } = await plugins(t);
-  // Its code runs once when it is packed. Ctrl+C reaches the command from the
-  // terminal and again from pnpm.
-  const stop = 'process.kill(process.pid, "SIGINT");';
-  await writePlugin(root, "stops", manifestOf("ai.phi.stops"), {
-    "src/index.ts": `${stop} await new Promise((next) => setTimeout(next, 50)); ${stop}
+for (const [what, signal] of [
+  ["Ctrl+C", "SIGINT"],
+  ["another program", "SIGTERM"],
+  ["a terminal that is closed", "SIGHUP"],
+])
+  test(`stopped by ${what} while it packs, it leaves nothing behind either`, async (t) => {
+    const { root, folders } = await plugins(t);
+    // Its code runs once when it is packed. The command is told by the terminal
+    // and again by pnpm.
+    const stop = `process.kill(process.pid, "${signal}");`;
+    await writePlugin(root, "stops", manifestOf("ai.phi.stops"), {
+      "src/index.ts": `${stop} await new Promise((next) => setTimeout(next, 50)); ${stop}
       export const plugin = { manifest: {}, activate() {} };`,
+    });
+    const { printed, end, left } = await start(t, root, [path.join(root, "stops"), ...folders]);
+    assert.deepEqual(await end, [0, null]);
+    assert.deepEqual(printed, { out: "", errors: "" });
+    assert.deepEqual(await left(), []);
   });
-  const { printed, end, left } = await start(t, root, [path.join(root, "stops"), ...folders]);
-  assert.deepEqual(await end, [0, null]);
-  assert.deepEqual(printed, { out: "", errors: "" });
-  assert.deepEqual(await left(), []);
-});

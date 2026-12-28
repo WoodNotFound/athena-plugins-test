@@ -92,8 +92,9 @@ jobs:
             echo "::error::$tag could not be made. If it is there, raise the version in $PACKAGE/package.json."
             exit 1
           fi
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
           gh release create "$tag" "packages/$file" --verify-tag --latest=false \
-            --title "$tag" --notes "Made from $GITHUB_SHA."
+            "--prerelease=$prerelease" --title "$tag" --notes "Made from $GITHUB_SHA."
         env:
           PACKAGE: ${{ inputs.package }}
           GH_REPO: ${{ github.repository }}

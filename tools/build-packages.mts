@@ -60,7 +60,12 @@ export async function buildPackage(name: PackageName, out: string): Promise<stri
     for (const file of texts) await copyFile(path.join(folder, file), path.join(stage, file));
 
     const manifest = compiledManifest(name, source, entries, ["dist", ...texts]);
-    await writeFile(path.join(stage, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+    const { packageManager } = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
+    await writeFile(
+      path.join(stage, "package.json"),
+      // Packed by this repository's pnpm, which takes the field out again.
+      `${JSON.stringify({ ...manifest, packageManager }, null, 2)}\n`,
+    );
 
     const file = `athena-plugin-${name}-${source.version}.tgz`;
     await run("pnpm", ["pack", "--ignore-workspace", "--out", path.join(work, file)], {
