@@ -214,8 +214,9 @@ export function createExampleProvider(api: AthenaPluginApi): PluginProvider {
 
 ### Requests
 
-Every request goes through `api.fetch`, never the global `fetch`. The plugin does
-not need to read the key:
+A request with the person's key goes through `api.fetch`: Athena puts the key in, and
+sends it only to the address it was saved for. The plugin does not need to read the
+key:
 
 ```ts
 api.fetch("https://api.example.com/v1/models", {
@@ -232,12 +233,15 @@ api.fetch("https://api.example.com/v1/models", {
 - `field` may also be the key: `api.fetch({ account, field: "apiKey", path }, …)` asks
   the address its `sendTo` leads to, so the code need not know which site was
   chosen. `path` starts at that address and cannot lead to another.
-- Redirects are refused.
+- `api.fetch` refuses redirects.
 - `optional: true` in `secret` lets a request go out without a key.
+- The global `fetch` and `WebSocket` may be used too. Athena puts no key into such a
+  request and does not check its address, so the rules above do not hold for it. A
+  socket with the key is opened with `api.webSocket`.
 - An AI SDK package used without `createAiSdkProvider` gets `api.fetch`, or a
   function that calls it, as its `fetch`. Without one it uses the global `fetch`,
-  and no check of ours sees that. The plugin's test must: `test-support/harness.ts`
-  makes the global `fetch` throw.
+  and its requests go out without the key. In tests `test-support/harness.ts` makes
+  the global `fetch` throw, so that such an SDK is found.
 
 ### Models
 
@@ -379,10 +383,10 @@ Its `detail` is for the log. Write the status and the vendor's code into it
 (`429 concurrent_limit_exceeded`), never the vendor's message, which may repeat what
 was said.
 
-A socket is opened with `api.webSocket(target, init)`. It gives a `WebSocket`
-constructor for one address, by the rules of `api.fetch`; Athena puts the key in.
-A vendor's package that takes a `webSocket` can be given it too, with
-`PLACEHOLDER_KEY` as its key.
+A socket with the person's key is opened with `api.webSocket(target, init)`. It
+gives a `WebSocket` constructor for one address, by the rules of `api.fetch`;
+Athena puts the key in. A vendor's package that takes a `webSocket` can be given it
+too, with `PLACEHOLDER_KEY` as its key.
 
 ```ts
 async hearLive(call) {

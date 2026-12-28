@@ -134,7 +134,7 @@ export const examplePlugin: AthenaPlugin = {
 
 ### 发请求
 
-所有请求都用 `api.fetch`，不用全局的 `fetch`。插件不需要读到 Key：
+带用户 Key 的请求用 `api.fetch`：Athena 负责附上 Key，并且只发给保存这个 Key 时对应的地址。插件不需要读到 Key：
 
 ```ts
 api.fetch("https://api.example.com/v1/models", {
@@ -145,9 +145,10 @@ api.fetch("https://api.example.com/v1/models", {
 
 - 写死的地址必须是公网 `https`。用户填的地址写成 `api.fetch({ account, field: "baseUrl", path: "/v1/models" }, …)`，只有这样才能访问 `http` 和内网，而且 `http` 只能用于内网。这样的地址如果后来通到了另一种网络（从公网变成内网，或者反过来），请求会被拒绝，错误是 `address_class_changed`。
 - `field` 也可以写 Key 的字段：`api.fetch({ account, field: "apiKey", path }, …)` 会发往它的 `sendTo` 对应的地址，代码不用管用户选了哪个站点。`path` 从这个地址开始，不能通到别的地址。
-- 不跟随重定向。
+- `api.fetch` 不跟随重定向。
 - `secret` 里写 `optional: true`，没有 Key 时也能发。
-- 不用 `createAiSdkProvider`、直接用 AI SDK 包时，把 `api.fetch` 或调用它的函数作为 `fetch` 传给 SDK。不传，它就会用全局的 `fetch`，而我们的检查看不出来，要靠插件自己的测试发现：`test-support/harness.ts` 会让全局的 `fetch` 直接报错。
+- 也可以用全局的 `fetch` 和 `WebSocket`。Athena 不会给这样的请求附上 Key，也不检查地址，所以上面几条对它不适用。带 Key 的长连接用 `api.webSocket` 打开。
+- 不用 `createAiSdkProvider`、直接用 AI SDK 包时，把 `api.fetch` 或调用它的函数作为 `fetch` 传给 SDK。不传，它就会用全局的 `fetch`，发出的请求不带 Key。测试里 `test-support/harness.ts` 会让全局的 `fetch` 直接报错，这样就能发现漏传的 SDK。
 
 ### 模型列表
 
@@ -246,7 +247,7 @@ validateSettings: ({ fetch }, account) =>
 
 `detail` 是写进日志的。只写状态码和厂商的错误代码（`429 concurrent_limit_exceeded`），不要写厂商的原话，里面可能有用户说过的内容。
 
-长连接用 `api.webSocket(target, init)` 打开。它返回一个只能连接这个地址的 `WebSocket` 构造函数，规则和 `api.fetch` 一样，Key 由 Athena 写入。厂商自己的包如果接受 `webSocket`，也可以把它传进去，Key 写 `PLACEHOLDER_KEY`：
+带用户 Key 的长连接用 `api.webSocket(target, init)` 打开。它返回一个只能连接这个地址的 `WebSocket` 构造函数，规则和 `api.fetch` 一样，Key 由 Athena 写入。厂商自己的包如果接受 `webSocket`，也可以把它传进去，Key 写 `PLACEHOLDER_KEY`：
 
 ```ts
 async hearLive(call) {
