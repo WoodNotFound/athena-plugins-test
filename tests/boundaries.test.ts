@@ -94,6 +94,20 @@ function mayImport(
   return target.startsWith(`${folder}/`) || target.startsWith("shared/");
 }
 
+/**
+ * Whether a node is only a type, and nothing of it runs. What a class extends
+ * runs, and so does `name<Type>`, though the parser has one kind of node for these
+ * and for what a class implements and an interface extends.
+ */
+function isOnlyType(node: ts.Node): boolean {
+  if (!ts.isExpressionWithTypeArguments(node)) return ts.isTypeNode(node);
+  const { parent } = node;
+  return (
+    ts.isHeritageClause(parent) &&
+    (parent.token === ts.SyntaxKind.ImplementsKeyword || ts.isInterfaceDeclaration(parent.parent))
+  );
+}
+
 const NETWORK_GLOBALS = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource"];
 const GLOBAL_OBJECTS = ["globalThis", "global", "window", "self"];
 
@@ -140,7 +154,7 @@ function violations(files: ReadonlyMap<string, string>, bots: readonly string[])
     }
     if (isTest || isBot) continue;
     const visit = (node: ts.Node): void => {
-      if (ts.isTypeNode(node)) return;
+      if (isOnlyType(node)) return;
       if (ts.isIdentifier(node)) {
         const { parent } = node;
         const isMemberName =
@@ -190,6 +204,9 @@ test("what a plugin, a bot, the SDK and their tests need is allowed", () => {
     import manifest from "../athena-plugin.json";
     import { helper } from "../../../shared/ai-sdk/helper";
     interface Options { fetch?: typeof fetch; other: typeof globalThis.fetch }
+    export interface Socket extends WebSocket, globalThis.EventSource { id: string }
+    export class Fake implements WebSocket, globalThis.EventSource {}
+    export class Queue extends Map<WebSocket, typeof fetch> {}
     export const viaApi = (api: AthenaPluginApi) => api.fetch("https://a.example");
     export const viaDraft = ({ fetch }: Options) => fetch!("https://a.example");
     export const renamed = ({ fetch: send }: Options) => send;
@@ -367,6 +384,36 @@ const refused: Record<string, [file: string, code: string, what: string]> = {
     "plugins/one/src/a.ts",
     'export const a = new EventSource("https://a.example");',
     "the global EventSource",
+  ],
+  "a class that extends WebSocket": [
+    "plugins/one/src/a.ts",
+    "export class A extends WebSocket {}",
+    "the global WebSocket",
+  ],
+  "a class that extends WebSocket and implements a type": [
+    "plugins/one/src/a.ts",
+    "export class A extends WebSocket implements EventSource {}",
+    "the global WebSocket",
+  ],
+  "a class without a name that extends EventSource": [
+    "plugins/one/src/a.ts",
+    'export const a = new (class extends EventSource {})("https://a.example");',
+    "the global EventSource",
+  ],
+  "a class that extends the WebSocket of the global object": [
+    "plugins/one/src/a.ts",
+    "export class A extends globalThis.WebSocket {}",
+    "the global globalThis",
+  ],
+  "a class that extends what a call with fetch returns": [
+    "plugins/one/src/a.ts",
+    "export class A extends made(fetch) {}",
+    "the global fetch",
+  ],
+  "a plugin that gives the global fetch a type argument": [
+    "plugins/one/src/a.ts",
+    "export const a = fetch<string>;",
+    "the global fetch",
   ],
   "shared code that calls the global fetch, even for bots": [
     "shared/im/a.ts",
