@@ -18,7 +18,6 @@ const nativeEndpoints = {
   embeddings: "/embeddings",
   images: "/images/generations",
   "images.edit": "/images/edits",
-  speech: "/audio/speech",
 } as const;
 
 type NativeKind = keyof typeof nativeEndpoints;
@@ -58,7 +57,6 @@ export function nativeCall(
   target: Target,
   secret: Secret,
   supports: readonly RequestKind[],
-  speechVoice?: (voice: unknown, model: string) => string,
 ) {
   return async (call: PluginProviderCall): Promise<Response> => {
     call.signal.throwIfAborted();
@@ -66,7 +64,6 @@ export function nativeCall(
     const kind = call.kind as NativeKind;
     const body = { ...record(call.body), model: call.model } as Record<string, unknown>;
     if (kind === "embeddings") body.dimensions = 1024;
-    if (kind === "speech" && speechVoice) body.voice = speechVoice(body.voice, call.model);
     const headers = new Headers({ "content-type": "application/json" });
     let encoded: string | Uint8Array = JSON.stringify(body);
     if (kind === "images.edit") {
@@ -82,29 +79,6 @@ export function nativeCall(
       body: encoded as BodyInit,
       signal: call.signal,
     });
-    if (!response.ok) return handedOn(response);
-    // OpenAI can label raw speech as application/octet-stream. The speech
-    // caller needs the actual audio type and, for PCM, its sample shape.
-    if (kind === "speech" && response.body) {
-      const format = body.response_format ?? "mp3";
-      const mediaType = response.headers.get("content-type")?.split(";")[0]?.trim();
-      const binary = mediaType === "application/octet-stream" || !mediaType;
-      if (
-        (format === "pcm" && (binary || mediaType === "audio/pcm")) ||
-        (format === "mp3" && binary)
-      ) {
-        const headers = new Headers(response.headers);
-        headers.set(
-          "content-type",
-          format === "pcm" ? "audio/pcm;rate=24000;channels=1" : "audio/mpeg",
-        );
-        return new Response(response.body, {
-          status: response.status,
-          statusText: response.statusText,
-          headers,
-        });
-      }
-    }
-    return response;
+    return response.ok ? response : handedOn(response);
   };
 }

@@ -4,12 +4,7 @@ import { test } from "node:test";
 import { createGroq } from "@ai-sdk/groq";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
-import type {
-  EmbeddingModelV4,
-  ImageModelV4,
-  SpeechModelV4,
-  TranscriptionModelV4,
-} from "@ai-sdk/provider";
+import type { EmbeddingModelV4, ImageModelV4, TranscriptionModelV4 } from "@ai-sdk/provider";
 
 import { harness, KEY } from "../../test-support/harness";
 import type { ImageOptions } from "./images";
@@ -21,7 +16,6 @@ function setup(
   models: {
     embedding?: EmbeddingModelV4;
     image?: ImageModelV4;
-    speech?: SpeechModelV4;
     transcription?: TranscriptionModelV4;
   },
   answer?: Answer,
@@ -39,13 +33,6 @@ function setup(
     }),
     ...(models.image && {
       image: { model: () => models.image!, settings },
-    }),
-    ...(models.speech && {
-      speech: {
-        model: () => models.speech!,
-        voices: ["known"],
-        defaultVoice: "known",
-      },
     }),
     ...(models.transcription && { transcription: () => models.transcription! }),
     rules: {
@@ -224,11 +211,6 @@ function vendor(answer: Answer) {
   const provider = createAiSdkProvider(h.api, {
     id: "media-vendor",
     address: () => "https://api.vendor.test/v1",
-    speech: {
-      model: () => assert.fail("nothing to say"),
-      voices: ["known"],
-      defaultVoice: "known",
-    },
     transcription: (id, context) => createGroq(link(context)).transcription(id),
     embedding: {
       model: (id, context) =>
@@ -305,29 +287,6 @@ test("vectors ask the vendor for 1024 numbers and a refusal keeps its words", as
   assert.equal(f.requests[0]!.json().dimensions, 1024);
 });
 
-test("a sound is named by what it is when the SDK gives another one", async () => {
-  const wav = Buffer.from("RIFF\0\0\0\0WAVEfmt ", "latin1");
-  for (const [audio, format, stated, type] of [
-    [wav, "mp3", "application/json", "audio/wav"],
-    [Buffer.from([1, 2]), "mp3", "application/json", "audio/mpeg"],
-    [Buffer.from([1, 2]), "pcm", "application/json", "audio/pcm;rate=24000;channels=1"],
-  ] as const) {
-    const model = {
-      doGenerate: async () => ({
-        audio: new Uint8Array(audio),
-        warnings: [],
-        response: { headers: { "content-type": stated } },
-      }),
-    } as unknown as SpeechModelV4;
-    const f = setup({ speech: model });
-    const response = await call(f.provider, f.account, "speech", "speech", {
-      input: "hello",
-      response_format: format,
-    });
-    assert.equal(response.headers.get("content-type"), type);
-  }
-});
-
 test("a batch with a vector missing fails instead of shifting the rest", async () => {
   const model = {
     maxEmbeddingsPerCall: 2,
@@ -346,7 +305,6 @@ test("a media request without its content is refused with 422", async () => {
   const f = vendor(() => Response.json({}));
   for (const [kind, body] of [
     ["embeddings", { input: [] }],
-    ["speech", {}],
     ["transcribe", { messages: [{ role: "user", content: "hi" }] }],
   ] as const) {
     const response = await call(f.provider, f.account, kind, "some-model", body);
@@ -364,7 +322,8 @@ test("cancelling a media call reaches the SDK model", async () => {
   const model = {
     specificationVersion: "v4",
     provider: "vendor",
-    modelId: "speech",
+    modelId: "image",
+    maxImagesPerCall: 1,
     doGenerate: ({ abortSignal }: any) =>
       new Promise((_, reject) => {
         started();
@@ -373,53 +332,21 @@ test("cancelling a media call reaches the SDK model", async () => {
           reject(abortSignal.reason);
         });
       }),
-  } as SpeechModelV4;
-  const f = setup({ speech: model });
+  } as ImageModelV4;
+  const f = setup({ image: model });
   const controller = new AbortController();
   const pending = call(
     f.provider,
     f.account,
-    "speech",
-    "speech",
-    { input: "wait" },
+    "image",
+    "image",
+    { prompt: "wait" },
     controller.signal,
   );
   await began;
   controller.abort(new Error("caller stopped"));
   await assert.rejects(pending, { message: "caller stopped" });
   assert.equal(aborted, true);
-});
-
-test("speech falls back to the default voice and preserves the response content type", async () => {
-  let options: any;
-  const model = {
-    specificationVersion: "v4",
-    provider: "vendor",
-    modelId: "speech",
-    doGenerate: async (given: any) => {
-      options = given;
-      return {
-        audio: "AQI=",
-        warnings: [],
-        response: {
-          timestamp: new Date(),
-          modelId: "speech",
-          headers: { "content-type": "audio/pcm;rate=22050;channels=1" },
-        },
-      };
-    },
-  } as SpeechModelV4;
-  const f = setup({ speech: model });
-  const response = await call(f.provider, f.account, "speech", "speech", {
-    input: "hello",
-    voice: "unknown",
-    response_format: "pcm",
-  });
-  assert.equal(response.status, 200);
-  assert.equal(response.headers.get("content-type"), "audio/pcm;rate=22050;channels=1");
-  assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [1, 2]);
-  assert.equal(options.voice, "known");
-  assert.equal(options.outputFormat, "pcm");
 });
 
 test("transcription accepts ogg and m4a input_audio and returns chat completions", async () => {

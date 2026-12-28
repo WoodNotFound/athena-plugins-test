@@ -11,6 +11,7 @@ import {
 } from "@phi-ai/athena-plugin-sdk/athena-plugin";
 import { createTestApi } from "@phi-ai/athena-plugin-sdk/testing";
 import { unzipSync } from "fflate";
+import { iconProblems } from "../tools/icon.mts";
 import { packPlugin } from "../tools/pack.mts";
 import { pluginFolders, readManifest } from "../tools/plugins.mts";
 
@@ -83,7 +84,17 @@ for (const folder of ours)
       meta.summary,
       ...(contributes.providers ?? []).map((provider) => provider.name),
       ...(contributes.tools ?? []).map((tool) => tool.title),
-      ...(contributes.imChannels ?? []).map((channel) => channel.pairing.hint),
+      ...(contributes.imChannels ?? []).flatMap(({ fields, pairing, problems, appLink, setup }) => [
+        ...Object.values(fields).flatMap((field) =>
+          field.type === "steps"
+            ? [...field.items, ...(field.link ? [field.link.label] : [])]
+            : [field.label],
+        ),
+        pairing.hint,
+        ...Object.values(problems ?? {}),
+        ...(appLink ? [appLink.label] : []),
+        ...(setup ? [setup.hint] : []),
+      ]),
     ]) {
       assert.ok(text?.en?.trim(), "an en text is missing");
       assert.ok(text.zh_CN?.trim(), `a zh_CN text is missing for ${text.en}`);
@@ -102,6 +113,11 @@ for (const folder of ours)
     }
     const body = await readFile(path.join(folder, "README.zh_CN.md"), "utf8");
     assert.match(body, chinese, "README.zh_CN.md is not in Chinese");
+  });
+
+for (const folder of ours)
+  test(`${path.basename(folder)} has an icon that can be shown anywhere`, () => {
+    assert.deepEqual(iconProblems(folder), []);
   });
 
 test("order.json has every plugin of ours once", async () => {

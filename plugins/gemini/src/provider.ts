@@ -1,6 +1,6 @@
 import { createGoogle } from "@ai-sdk/google";
 import type { EmbeddingModelV4 } from "@ai-sdk/provider";
-import type { AthenaPluginApi } from "@phi-ai/athena-plugin-sdk/athena-plugin";
+import type { AthenaPluginApi, PluginProvider } from "@phi-ai/athena-plugin-sdk/athena-plugin";
 import {
   PartialModelCatalogError,
   type ProviderModel,
@@ -14,14 +14,9 @@ import {
   type SdkContext,
 } from "../../../shared/ai-sdk/provider";
 import { publicCatalogs } from "../../../shared/public-catalogs";
-import { record } from "../../../shared/record";
 import { describeModels, outputLimit } from "../../../shared/vendor-models";
-
-const secret = {
-  key: "apiKey",
-  in: "header",
-  name: "x-goog-api-key",
-} as const;
+import { SPEECH_MODELS } from "./data/speech";
+import { createGeminiSpeech, hasInvalidKeyReason, secret } from "./speech";
 
 const supports = ["responses", "chat", "embeddings", "image"] as const;
 
@@ -60,19 +55,7 @@ function normalizedEmbedding(model: EmbeddingModelV4): EmbeddingModelV4 {
   };
 }
 
-function hasInvalidKeyReason(body: string): boolean {
-  try {
-    const details = record(record(JSON.parse(body)).error).details;
-    return (
-      Array.isArray(details) &&
-      details.some((detail) => record(detail).reason === "API_KEY_INVALID")
-    );
-  } catch {
-    return false;
-  }
-}
-
-export function createGeminiProvider(api: AthenaPluginApi) {
+export function createGeminiProvider(api: AthenaPluginApi): PluginProvider {
   const catalogs = publicCatalogs(api);
 
   async function listModels(
@@ -108,22 +91,30 @@ export function createGeminiProvider(api: AthenaPluginApi) {
           : undefined;
     } while (pageToken);
 
+    const speech = SPEECH_MODELS.filter(({ id }) => entries.some((entry) => entry.id === id));
+
     // The list does not say which models talk, draw or speak: the catalogue does.
     const vectors = new Set(
       entries.filter(({ methods }) => methods.includes("embedContent")).map(({ id }) => id),
     );
-    const usable = (models: ProviderModel[]) =>
-      models.flatMap((model) => {
+    const usable = (models: ProviderModel[]) => [
+      ...models.flatMap((model) => {
         const kinds = vectors.has(model.id)
           ? model.kinds
           : model.kinds?.filter((kind) => kind !== "embeddings");
         return kinds?.length ? [{ ...model, kinds }] : [];
-      });
+      }),
+      ...speech,
+    ];
     try {
       return usable(
         await describeModels(
           entries
-            .filter(({ id, methods }) => vectors.has(id) || methods.includes("generateContent"))
+            .filter(
+              ({ id, methods }) =>
+                !speech.some((one) => one.id === id) &&
+                (vectors.has(id) || methods.includes("generateContent")),
+            )
             .map(({ id, contextWindow }) => ({
               id,
               ...(vectors.has(id) && { kinds: ["embeddings"] }),
@@ -146,7 +137,7 @@ export function createGeminiProvider(api: AthenaPluginApi) {
     }
   }
 
-  return createAiSdkProvider(api, {
+  const provider = createAiSdkProvider(api, {
     id: "gemini",
     address: () => "https://generativelanguage.googleapis.com/v1beta",
     language: (id, context) => google(context).languageModel(id),
@@ -184,4 +175,9 @@ export function createGeminiProvider(api: AthenaPluginApi) {
         rejects: (status, body) => status === 400 && hasInvalidKeyReason(body),
       }),
   });
+  return {
+    ...provider,
+    ...createGeminiSpeech(api),
+    supports: [...provider.supports, "hearLive", "hearFile", "speak"],
+  };
 }

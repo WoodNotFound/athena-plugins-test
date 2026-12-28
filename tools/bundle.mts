@@ -13,8 +13,9 @@ export interface BundledPlugin {
 
 /**
  * Writes a loadable plugin folder: athena-plugin.json (main: "index.mjs"),
- * index.mjs, the introductions, the icon, images/ and the folder of its page.
- * A plugin whose manifest has no `main` has no code, and gets no index.mjs.
+ * index.mjs, the introductions, the notices, the icon, images/ and the folder of
+ * its page. A plugin whose manifest has no `main` has no code, and gets no
+ * index.mjs.
  */
 export async function bundlePlugin(
   source: string,

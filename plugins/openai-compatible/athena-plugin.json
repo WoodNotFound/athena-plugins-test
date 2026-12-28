@@ -1,9 +1,9 @@
 {
   "manifestVersion": 1,
   "id": "ai.phi.openai-compatible",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "engines": {
-    "athenaPluginApi": "^1.0.0"
+    "athenaPluginApi": "^1.1.0"
   },
   "meta": {
     "name": {
@@ -25,8 +25,16 @@
           "en": "OpenAI-compatible",
           "zh_CN": "OpenAI 兼容"
         },
-        "supports": ["responses", "chat", "embeddings", "images", "images.edit"],
-        "offers": ["chat", "vision", "embedding", "image"],
+        "supports": [
+          "responses",
+          "chat",
+          "embeddings",
+          "images",
+          "images.edit",
+          "hearFile",
+          "speak"
+        ],
+        "offers": ["chat", "vision", "embedding", "image", "listen", "speech"],
         "instances": {
           "fields": {
             "name": {

@@ -59,6 +59,24 @@ for (const [name, before, after, expected] of [
     { a: region(["x", B]) },
     [/option x of field a has another address/],
   ],
+  [
+    "a narrower range",
+    { a: { type: "number", label, max: 10 } },
+    { a: { type: "number", label, min: 1, max: 9 } },
+    [/a takes fewer numbers/],
+  ],
+  [
+    "a wider range",
+    { a: { type: "number", label, min: 1, max: 9 } },
+    { a: { type: "number", label, max: 10 } },
+    [],
+  ],
+  [
+    "a model that must do more",
+    { a: { type: "modelChoice", label, needs: ["text"] } },
+    { a: { type: "modelChoice", label, needs: ["text", "vision"] } },
+    [/a now needs a model with vision/],
+  ],
   ["a new option", { a: region(["x", A]) }, { a: region(["x", A], ["y", B]) }, []],
   ["a new required field", {}, { a: secret(A, true) }, [/a is new and required/]],
   [
@@ -96,6 +114,11 @@ for (const [name, before, after, expected] of [
 test("a provider that goes, or starts or stops having connections", () => {
   const one = { id: "one", name: label, supports: ["chat" as const] };
   const connected = { ...one, instances: { fields: {} } };
+  const both = { ...one, supports: ["chat" as const, "speech" as const] };
+  assert.deepEqual(breakingChanges(manifest({}, [both]), manifest({}, [one])), [
+    "provider one no longer does speech",
+  ]);
+  assert.deepEqual(breakingChanges(manifest({}, [one]), manifest({}, [both])), []);
   assert.deepEqual(breakingChanges(manifest({}, [one]), manifest({})), ["provider one is gone"]);
   assert.deepEqual(breakingChanges(manifest({}, [one]), manifest({}, [connected])), [
     "provider one now needs connections",

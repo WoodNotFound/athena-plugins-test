@@ -1,8 +1,8 @@
 {
   "manifestVersion": 1,
   "id": "ai.phi.gemini",
-  "version": "1.0.0",
-  "engines": { "athenaPluginApi": "^1.0.0" },
+  "version": "1.1.0",
+  "engines": { "athenaPluginApi": "^1.1.0" },
   "meta": {
     "name": { "en": "Gemini", "zh_CN": "Gemini" },
     "summary": {
@@ -25,8 +25,8 @@
       {
         "id": "gemini",
         "name": { "en": "Gemini", "zh_CN": "Gemini" },
-        "supports": ["responses", "chat", "embeddings", "image"],
-        "offers": ["chat", "vision", "embedding", "image"]
+        "supports": ["responses", "chat", "embeddings", "image", "hearLive", "hearFile", "speak"],
+        "offers": ["chat", "vision", "embedding", "image", "listen", "speech"]
       }
     ]
   }

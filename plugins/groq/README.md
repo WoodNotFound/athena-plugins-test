@@ -1,6 +1,6 @@
 Use the models Groq hosts in Athena with your own Groq API key.
 
-**Version 1.0.1** only tries out how plugins update. Nothing else changed.
+**Version 1.0.2** works like 1.0.1, which only tried out how plugins update. Nothing else changed.
 
 ### Getting started
 

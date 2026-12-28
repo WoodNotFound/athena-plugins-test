@@ -55,7 +55,7 @@ test("OpenAI probes GET models with the draft fetch and recorded bad key", async
   );
 });
 
-test("OpenAI lists model ids and knows image and speech kinds while public catalog is down", async () => {
+test("OpenAI lists model ids and knows image kinds while public catalog is down", async () => {
   const subject = createOpenAIProvider(
     apiWith(async (url) => {
       if (url === "https://api.openai.com/v1/models")
@@ -74,39 +74,12 @@ test("OpenAI lists model ids and knows image and speech kinds while public catal
     assert.deepEqual(byId.get("gpt-image-2")?.capabilities.formats, []);
     assert.equal(byId.get("gpt-image-2")?.capabilities.imageReferences, "edits");
     assert.equal(byId.get("dall-e-3")?.capabilities.imageReferences, "none");
-    assert.deepEqual(byId.get("tts-1")?.kinds, ["speech"]);
-    assert.deepEqual(byId.get("gpt-4o-mini-tts-2025-12-15")?.kinds, ["speech"]);
+    // Their end is announced, with nothing that reads word for word after them.
+    assert.deepEqual(byId.get("tts-1")?.kinds, []);
+    assert.deepEqual(byId.get("gpt-4o-mini-tts-2025-12-15")?.kinds, []);
     assert.deepEqual(byId.get("text-embedding-3-small")?.kinds, ["embeddings"]);
     return true;
   });
-});
-
-test("OpenAI speech maps unsupported voice to alloy and returns PCM bytes", async () => {
-  const bytes = new Uint8Array([1, 2, 3, 4]);
-  const subject = createOpenAIProvider(
-    apiWith(async (url, init) => {
-      assert.equal(url, "https://api.openai.com/v1/audio/speech");
-      assert.deepEqual(JSON.parse(String(init?.body)), {
-        model: "tts-1",
-        input: "hi",
-        voice: "alloy",
-        response_format: "pcm",
-      });
-      return new Response(bytes, {
-        headers: { "content-type": "application/octet-stream" },
-      });
-    }),
-  );
-  const response = await subject.call({
-    kind: "speech",
-    model: "tts-1",
-    body: { input: "hi", voice: "Puck", response_format: "pcm" },
-    account,
-    headers: new Headers(),
-    signal: new AbortController().signal,
-  });
-  assert.equal(response.headers.get("content-type"), "audio/pcm;rate=24000;channels=1");
-  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes);
 });
 
 test("OpenAI models endpoint accepts only 200", async () => {
@@ -177,35 +150,4 @@ test("OpenAI enriches its model list while keeping ids and rejecting malformed e
   assert.deepEqual(models[0]?.kinds, ["responses", "chat"]);
   assert.deepEqual(models[1]?.kinds, ["images"]);
   assert.equal(models[2]?.capabilities.embeddingDimensions, 1536);
-});
-
-test("speech preserves a known MP3 voice and never relabels a JSON response as audio", async () => {
-  const bytes = new Uint8Array([1, 2, 3]);
-  const body = { input: "Hi", voice: "nova", response_format: "mp3" };
-  const call = {
-    kind: "speech",
-    model: "tts-1",
-    body,
-    account,
-    headers: new Headers(),
-    signal: new AbortController().signal,
-  } as const;
-  const subject = createOpenAIProvider(
-    apiWith(async (url, init) => {
-      assert.equal(url, "https://api.openai.com/v1/audio/speech");
-      assert.equal(init?.secret?.name, "authorization");
-      assert.deepEqual(JSON.parse(String(init?.body)), {
-        ...body,
-        model: "tts-1",
-      });
-      return new Response(bytes, { headers: { "content-type": "audio/mpeg" } });
-    }),
-  );
-  const reply = await subject.call(call);
-  assert.equal(reply.headers.get("content-type"), "audio/mpeg");
-  assert.deepEqual(new Uint8Array(await reply.arrayBuffer()), bytes);
-  const json = await createOpenAIProvider(
-    apiWith(async () => Response.json({ error: { message: "test" } })),
-  ).call(call);
-  assert.equal(json.headers.get("content-type"), "application/json");
 });

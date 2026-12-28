@@ -110,7 +110,7 @@ export const examplePlugin: AthenaPlugin = {
 - `PLACEHOLDER_KEY`、`context.baseUrl`、`context.fetch` 三样都要交给 SDK。少一样，它就会去读环境变量，或绕过 Athena。真正的 Key 由 Athena 写入，SDK 自己加的其他 Key 或登录头都会被去掉。
 - 地址由用户填时，`address` 写 `{ field: "baseUrl", path: "/v1" }`；服务器可能不要 Key 时，把 Key 设为 `optional`。
 - `context.fetch` 只把 Key 发给厂商自己的地址。对其他 https 地址的 GET 算下载：不带请求头，最大 20 MB。其他的一律拒绝。
-- `supports` 由给出的模型种类决定，顺序是 `responses`、`chat`、`embeddings`、`image`、`speech`、`transcribe`。
+- `supports` 由给出的模型种类决定，顺序是 `responses`、`chat`、`embeddings`、`image`、`transcribe`。
 - 自己抛的错误，用代码当消息，例如 `output_limit_unknown`。别的消息会被换成错误的名字，因为 SDK 的错误里可能有整段对话。
 
 ### 发请求

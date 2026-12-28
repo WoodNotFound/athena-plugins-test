@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -24,6 +32,11 @@ for (const name of readdirSync(templates))
     // Somewhere else, so nothing in it may depend on where it is.
     const copy = path.join(root, "copy");
     cpSync(path.join(templates, name), copy, { recursive: true });
+    // The SDK is there for every folder of the repository.
+    symlinkSync(
+      fileURLToPath(new URL("../node_modules", import.meta.url)),
+      path.join(root, "node_modules"),
+    );
     const file = path.join(copy, "athena-plugin.json");
     const json = JSON.parse(readFileSync(file, "utf8"));
     writeFileSync(file, JSON.stringify({ ...json, id: "community.me.mine" }));
@@ -44,7 +57,7 @@ for (const name of readdirSync(templates))
     const { activate } = (await import(
       pathToFileURL(path.join(packed, manifest.main!)).href
     )) as Pick<AthenaPlugin, "activate">;
-    const { api, tools } = createTestApi({
+    const { api, tools, channels } = createTestApi({
       manifest,
       fetch: async () => assert.fail("starting asks nobody"),
     });
@@ -52,5 +65,10 @@ for (const name of readdirSync(templates))
     assert.deepEqual(
       [...tools.keys()],
       (manifest.contributes.tools ?? []).map((tool) => tool.name),
+    );
+    // A channel that is not Phi's has the id of its plugin.
+    assert.deepEqual(
+      [...channels.keys()],
+      (manifest.contributes.imChannels ?? []).map(() => manifest.id),
     );
   });

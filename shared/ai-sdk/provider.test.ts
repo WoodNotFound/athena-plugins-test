@@ -133,10 +133,9 @@ test("what a provider supports follows from what it was given", () => {
       language: compatible,
       embedding: { model, size: {} },
       image: model,
-      speech: { model, voices: ["a"], defaultVoice: "a" },
       transcription: model,
     }),
-    ["responses", "chat", "embeddings", "image", "speech", "transcribe"],
+    ["responses", "chat", "embeddings", "image", "transcribe"],
   );
   assert.deepEqual(supports({ image: model }), ["image"]);
 });

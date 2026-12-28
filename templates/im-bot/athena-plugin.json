@@ -1,0 +1,57 @@
+{
+  "manifestVersion": 1,
+  "id": "community.your-name.your-bot",
+  "version": "1.0.0",
+  "engines": { "athenaPluginApi": "^1.1.0" },
+  "meta": {
+    "name": { "en": "Example Chat", "zh_CN": "示例聊天" },
+    "summary": {
+      "en": "Talk to Athena in Example Chat through your own bot.",
+      "zh_CN": "用你自己的机器人，在示例聊天里和 Athena 聊天。"
+    }
+  },
+  "main": "index.js",
+  "contributes": {
+    "imChannels": [
+      {
+        "hosts": ["api.example.com"],
+        "fields": {
+          "guide": {
+            "type": "steps",
+            "items": [
+              {
+                "en": "In Example Chat, open Settings and create a bot.",
+                "zh_CN": "在示例聊天的设置里创建一个机器人。"
+              },
+              {
+                "en": "Paste the bot's token below. It stays on this Mac.",
+                "zh_CN": "把机器人的 token 粘贴到下面。token 只保存在这台 Mac 上。"
+              }
+            ],
+            "link": {
+              "label": { "en": "Open Example Chat", "zh_CN": "打开示例聊天" },
+              "url": "https://example.com"
+            }
+          },
+          "token": {
+            "type": "secret",
+            "required": true,
+            "label": { "en": "Bot token", "zh_CN": "机器人 token" }
+          }
+        },
+        "pairing": {
+          "hint": {
+            "en": "In Example Chat, send this code to the bot in a direct chat. It works for ten minutes, once.",
+            "zh_CN": "在示例聊天里私信机器人，发送这个配对码。配对码 10 分钟内有效，只能用一次。"
+          }
+        },
+        "problems": {
+          "example-401": {
+            "en": "Example Chat no longer accepts the token. Remove the bot and add it again with a new token.",
+            "zh_CN": "示例聊天不再接受这个 token。请移除机器人，再用新的 token 重新添加。"
+          }
+        }
+      }
+    ]
+  }
+}

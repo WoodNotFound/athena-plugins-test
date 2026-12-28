@@ -16,9 +16,6 @@ const imageFamilies = [
 ];
 // DALL-E 3 generates images but does not edit them.
 const generationOnly = ["dall-e-3"];
-// OpenAI SDK's speech capability table, including dated aliases.
-const legacySpeechFamilies = ["tts-1", "tts-1-hd"];
-const speechFamilies = [...legacySpeechFamilies, "gpt-4o-mini-tts"];
 // Known embedding families accept the dimensions parameter.
 const embeddingFamilies = ["text-embedding-3-small", "text-embedding-3-large"];
 // These older embedding models don't accept dimensions, but must not be
@@ -26,6 +23,10 @@ const embeddingFamilies = ["text-embedding-3-small", "text-embedding-3-large"];
 const olderEmbeddings = ["text-embedding-ada-002"];
 // Other known non-conversation endpoints outside the plugin's offers.
 const otherFamilies = [
+  "tts-1",
+  "gpt-4o-mini-tts",
+  "gpt-transcribe",
+  "gpt-live-transcribe",
   "whisper-1",
   "gpt-4o-transcribe",
   "gpt-4o-mini-transcribe",
@@ -41,10 +42,6 @@ const otherFamilies = [
 
 function matches(id: string, families: readonly string[]): boolean {
   return families.some((family) => id === family || id.startsWith(family + "-"));
-}
-
-export function isLegacySpeechModel(id: string): boolean {
-  return matches(id, legacySpeechFamilies);
 }
 
 export function openAIModelFacts(id: string): {
@@ -65,7 +62,6 @@ export function openAIModelFacts(id: string): {
       kinds: ["images"],
       facts: { ...nonChat, imageReferences: "none" },
     };
-  if (matches(id, speechFamilies)) return { id, kinds: ["speech"], facts: nonChat };
   if (matches(id, olderEmbeddings))
     return {
       id,

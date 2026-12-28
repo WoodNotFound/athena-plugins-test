@@ -19,7 +19,6 @@ import { linkTo, type SdkContext, type VendorAddress } from "./fetch";
 import { answerImage, type ImageOptions } from "./images";
 import { answerResponses, type LanguageOptions, type VendorCall } from "./responses";
 import type { VendorRules } from "./rules";
-import { answerSpeech, type SpeechOptions } from "./speech";
 import { answerTranscription } from "./transcription";
 
 export { PLACEHOLDER_KEY, type SdkContext, type VendorSecret } from "./fetch";
@@ -32,7 +31,6 @@ export interface AiSdkProviderOptions {
   language?: (id: string, context: SdkContext) => LanguageModelV4;
   embedding?: EmbeddingOptions;
   image?: ImageOptions;
-  speech?: SpeechOptions;
   transcription?: (id: string, context: SdkContext) => TranscriptionModelV4;
   rules: VendorRules | ((model: string) => VendorRules);
   /** `asked`: a person asks for this read; for `publicCatalogs(api).warm`. */
@@ -51,7 +49,7 @@ export function createAiSdkProvider(
   api: AthenaPluginApi,
   options: AiSdkProviderOptions,
 ): PluginProvider {
-  const { id, address, language, embedding, image, speech, transcription } = options;
+  const { id, address, language, embedding, image, transcription } = options;
   const supports = supportedBy(options);
   const responses =
     language &&
@@ -69,7 +67,6 @@ export function createAiSdkProvider(
       embeddings: (call) => answerEmbeddings(call, embedding),
     }),
     ...(image && { image: (call) => answerImage(call, image) }),
-    ...(speech && { speech: (call) => answerSpeech(call, speech) }),
     ...(transcription && {
       transcribe: (call) => answerTranscription(call, { model: transcription }),
     }),
@@ -121,7 +118,6 @@ function supportedBy(options: AiSdkProviderOptions): RequestKind[] {
     ...(options.language ? (["responses", "chat"] as const) : []),
     ...(options.embedding ? (["embeddings"] as const) : []),
     ...(options.image ? (["image"] as const) : []),
-    ...(options.speech ? (["speech"] as const) : []),
     ...(options.transcription ? (["transcribe"] as const) : []),
   ];
 }

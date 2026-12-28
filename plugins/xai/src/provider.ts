@@ -1,12 +1,14 @@
 import { createXai } from "@ai-sdk/xai";
-import type { AthenaPluginApi } from "@phi-ai/athena-plugin-sdk/athena-plugin";
-import type { ProviderModel } from "@phi-ai/athena-plugin-sdk/model-provider";
+import type { AthenaPluginApi, PluginProvider } from "@phi-ai/athena-plugin-sdk/athena-plugin";
+import {
+  PartialModelCatalogError,
+  type ProviderModel,
+} from "@phi-ai/athena-plugin-sdk/model-provider";
 
 import { modelList, imageFetch } from "../../../shared/site-provider";
 import { bearer } from "../../../shared/bearer";
 import { checkKey } from "../../../shared/check-key";
 import { publicCatalogs } from "../../../shared/public-catalogs";
-import { record } from "../../../shared/record";
 import {
   createAiSdkProvider,
   PLACEHOLDER_KEY,
@@ -14,10 +16,12 @@ import {
 } from "../../../shared/ai-sdk/provider";
 import { describeModels } from "../../../shared/vendor-models";
 import { imageModels, unsupportedModels } from "./data/models";
+import { SPEECH_MODELS } from "./data/speech";
+import { createXaiSpeech, isWrongKey } from "./speech";
 
 const supports = ["responses", "chat", "image"] as const;
 
-export function createXaiProvider(api: AthenaPluginApi) {
+export function createXaiProvider(api: AthenaPluginApi): PluginProvider {
   const catalogs = publicCatalogs(api);
   const sdk = (context: SdkContext, image = false) =>
     createXai({
@@ -26,7 +30,7 @@ export function createXaiProvider(api: AthenaPluginApi) {
       fetch: image ? imageFetch(context) : context.fetch(bearer),
     });
 
-  async function listModels(
+  async function vendorModels(
     context: SdkContext,
     { asked }: { asked: boolean },
   ): Promise<ProviderModel[]> {
@@ -52,7 +56,21 @@ export function createXaiProvider(api: AthenaPluginApi) {
     );
   }
 
-  return createAiSdkProvider(api, {
+  async function listModels(...asked: Parameters<typeof vendorModels>): Promise<ProviderModel[]> {
+    try {
+      return [...(await vendorModels(...asked)), ...SPEECH_MODELS];
+    } catch (error) {
+      if (error instanceof PartialModelCatalogError)
+        throw new PartialModelCatalogError(
+          [...error.models, ...SPEECH_MODELS],
+          error.stale,
+          error.lacks,
+        );
+      throw new PartialModelCatalogError([...SPEECH_MODELS]);
+    }
+  }
+
+  const provider = createAiSdkProvider(api, {
     id: "xai",
     address: () => "https://api.grok.com/v1",
     language: (id, context) => sdk(context)(id),
@@ -86,19 +104,12 @@ export function createXaiProvider(api: AthenaPluginApi) {
     listModels,
     check: (context) =>
       checkKey(() => context.fetch(bearer)(`${context.baseUrl}/models`), {
-        rejects(status, body) {
-          if (status !== 400) return false;
-          try {
-            const error = record(JSON.parse(body));
-            return (
-              error.code === "invalid-argument" &&
-              typeof error.error === "string" &&
-              error.error.startsWith("Incorrect API key")
-            );
-          } catch {
-            return false;
-          }
-        },
+        rejects: isWrongKey,
       }),
   });
+  return {
+    ...provider,
+    ...createXaiSpeech(api),
+    supports: [...provider.supports, "hearLive", "hearFile", "speak"],
+  };
 }

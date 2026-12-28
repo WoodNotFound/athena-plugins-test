@@ -1,9 +1,9 @@
 {
   "manifestVersion": 1,
   "id": "ai.phi.xai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "engines": {
-    "athenaPluginApi": "^1.0.0"
+    "athenaPluginApi": "^1.1.0"
   },
   "meta": {
     "name": {
@@ -36,8 +36,8 @@
           "en": "SpaceXSI",
           "zh_CN": "SpaceXSI"
         },
-        "supports": ["responses", "chat", "image"],
-        "offers": ["chat", "vision", "image"]
+        "supports": ["responses", "chat", "image", "hearLive", "hearFile", "speak"],
+        "offers": ["chat", "vision", "image", "listen", "speech"]
       }
     ]
   }

@@ -176,7 +176,7 @@ export function createExampleProvider(api: AthenaPluginApi): PluginProvider {
 - `context.fetch` sends the key to the vendor's origin alone. A GET to another
   https origin is a download: no headers, at most 20 MB. Anything else is refused.
 - `supports` follows from the models given, in the order `responses`, `chat`,
-  `embeddings`, `image`, `speech`, `transcribe`.
+  `embeddings`, `image`, `transcribe`.
 - Throw an error of your own with a code as its message, such as
   `output_limit_unknown`. Any other message is replaced by the error's name: an
   SDK's can hold the whole conversation.

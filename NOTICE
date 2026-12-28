@@ -20,9 +20,10 @@ Most icons come from Lobe Icons (@lobehub/icons-static-svg 1.107.0,
 https://github.com/lobehub/lobe-icons), rewritten by tools/tidy-svg.mjs so that
 macOS draws them:
 
-    anthropic, azure-openai, baseten, bedrock, deepseek, gemini, groq,
-    huggingface, jina, lm-studio, minimax, moonshot, nvidia, ollama, openai,
-    openrouter, siliconflow, vercel, xai, xiaomi-mimo, xinference, zhipu
+    anthropic, azure-openai, bailian, baseten, bedrock, deepseek, elevenlabs,
+    gemini, groq, huggingface, jina, lm-studio, minimax, moonshot, nvidia,
+    ollama, openai, openrouter, siliconflow, vercel, xai, xiaomi-mimo,
+    xinference, zhipu
 
 The icon of typesafe comes from TypeSafe. Those of jev-emulator,
 openai-compatible, unit-converter, web-search and the templates were made for

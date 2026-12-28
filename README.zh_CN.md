@@ -41,6 +41,7 @@ pnpm package plugins/deepseek
 
 - [怎么写模型插件](docs/model-providers.zh_CN.md)
 - [怎么写工具插件](docs/tool-plugins.zh_CN.md)
+- [怎么写 IM 机器人插件](docs/im-bot-plugins.zh_CN.md)
 - [安装包怎么生成、签名和发布](docs/publishing.md)（英文）
 - [参与贡献](CONTRIBUTING.md)（英文）
 - [报告安全问题](SECURITY.md)（英文）
