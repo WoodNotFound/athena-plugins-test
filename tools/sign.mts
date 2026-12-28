@@ -142,8 +142,9 @@ async function refuseOthers(file: string, bytes: Uint8Array, source: Source): Pr
   }
 }
 
-if (import.meta.main) {
+export async function main(argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
+    args: argv,
     allowPositionals: true,
     options: {
       key: { type: "string", default: "primary" },

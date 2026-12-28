@@ -28,10 +28,12 @@ for (const step of STEPS)
     const file = path.join(folder, `${step}.mjs`);
     await writeFile(file, text);
     const { PLUGIN_SIGNING_KEY: _, ...env } = process.env;
-    // Only its own main part runs, not one of what it imports.
-    await assert.rejects(promisify(execFile)(process.execPath, [file, folder], { env }), {
-      code: 2,
-      stderr:
-        step === "sign" ? /^Usage: PLUGIN_SIGNING_KEY=[^\n]*\n$/ : /^Usage: publish [^\n]*\n$/,
-    });
+    // Only its own main part runs, not one of what it imports. One that did
+    // nothing would end well, and a release with it.
+    for (const args of [[], [folder]])
+      await assert.rejects(promisify(execFile)(process.execPath, [file, ...args], { env }), {
+        code: 2,
+        stderr:
+          step === "sign" ? /^Usage: PLUGIN_SIGNING_KEY=[^\n]*\n$/ : /^Usage: publish [^\n]*\n$/,
+      });
   });

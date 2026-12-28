@@ -1982,8 +1982,9 @@ async function refuseOthers(file, bytes, source) {
       throw new Error(`${name} in ${file} is not the one of its source`);
   }
 }
-if (import.meta.main) {
+async function main(argv) {
   const { values, positionals } = parseArgs({
+    args: argv,
     allowPositionals: true,
     options: {
       key: { type: "string", default: "primary" },
@@ -2011,6 +2012,6 @@ if (import.meta.main) {
   });
   console.log(`List ${index.serial} with ${index.plugins.length} plugins.`);
 }
-export {
-  signRelease
-};
+
+// <stdin>
+await main(process.argv.slice(2));

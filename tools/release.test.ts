@@ -331,7 +331,11 @@ test("a blocked version leaves the list with the next release", async (t) => {
 test("a release that is no plugin's is left alone, a wrong one is not", async (t) => {
   const s = await setup(t);
   await s.add("one");
-  s.stored.set("sdk-v1.0.0", { name: "sdk.tgz", bytes: Buffer.from("sdk") });
+  for (const name of ["sdk", "shared", "tools"])
+    s.stored.set(`${name}-v1.0.0`, {
+      name: `athena-plugin-${name}-1.0.0.tgz`,
+      bytes: Buffer.from(name),
+    });
   assert.deepEqual(await s.build(), ["ai.phi.one-v1.0.0"]);
   s.stored.set("ai.phi.two-v1.0.0", {
     name: fileOf("ai.phi.two", "1.0.0"),
@@ -451,7 +455,8 @@ test("a tag says which plugin and version it is of", () => {
     ["community.some-one.tool-v2", "10.2.3"],
   ] as const)
     assert.deepEqual(readTag(tagOf(id, version)), { id, version });
-  for (const tag of ["sdk-v1.0.0", "v1.0.0", "ai.phi.one"]) assert.equal(readTag(tag), undefined);
+  for (const tag of ["sdk-v1.0.0", "shared-v0.1.0", "tools-v0.1.0", "v1.0.0", "ai.phi.one"])
+    assert.equal(readTag(tag), undefined);
 });
 
 test("repository.json says where the packages and the list are", async (t) => {

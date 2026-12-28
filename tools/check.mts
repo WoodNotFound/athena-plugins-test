@@ -9,6 +9,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import {
   pluginBinding,
   providersOf,
@@ -236,8 +237,12 @@ function versionProblems(
   return changes.map((change) => `${change}: this needs a new major version`);
 }
 
-if (import.meta.main) {
-  const root = path.resolve(import.meta.dirname, "..");
+export async function main(argv: string[]): Promise<void> {
+  const { values } = parseArgs({
+    args: argv,
+    options: { root: { type: "string", default: "." } },
+  });
+  const root = path.resolve(values.root);
   const published = await readPublished(
     root,
     githubReleases(await readRepository(root)),

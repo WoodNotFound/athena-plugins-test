@@ -1,6 +1,7 @@
 node_modules/
 .cache/
 /dist/
+/packages/
 /work/
 .DS_Store
 *.pem

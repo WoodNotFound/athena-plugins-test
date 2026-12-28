@@ -1814,8 +1814,9 @@ async function confirmRelease(options) {
   }
   throw new Error("the new list is not online yet");
 }
-if (import.meta.main) {
+async function main(argv) {
   const { values, positionals } = parseArgs({
+    args: argv,
     allowPositionals: true,
     options: { root: { type: "string", default: "." } }
   });
@@ -1841,8 +1842,6 @@ if (import.meta.main) {
     process.exit(2);
   }
 }
-export {
-  confirmRelease,
-  readyToDeploy,
-  uploadPackages
-};
+
+// <stdin>
+await main(process.argv.slice(2));

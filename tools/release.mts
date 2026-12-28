@@ -83,10 +83,14 @@ export async function download(
   return bytes;
 }
 
-if (import.meta.main) {
-  const { positionals } = parseArgs({ allowPositionals: true });
+export async function main(argv: string[]): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: { root: { type: "string", default: "." } },
+  });
   const [command, work] = positionals;
-  const root = path.resolve(import.meta.dirname, "..");
+  const root = path.resolve(values.root);
   if (!work || command !== "build") {
     console.error("Usage: release build <work folder>");
     process.exit(2);

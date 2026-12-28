@@ -33,6 +33,9 @@ A plugin says which version of the interface it needs in
 `engines.athenaPluginApi`. An addition raises the minor version; a change that
 breaks an existing plugin raises the major version.
 
+As a package it has compiled code and types. TypeScript finds the types only with
+`"moduleResolution": "bundler"`, and needs `@types/node`.
+
 Files here may import only each other and Node's own modules. Only
 `/im-helpers` has a dependency, `marked`, to read Markdown. Code of others that
 is part of these files is named in `THIRD_PARTY_NOTICES.md`.

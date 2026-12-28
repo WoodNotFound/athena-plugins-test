@@ -1,5 +1,6 @@
 packages:
   - sdk
+  - shared
   - tools
 
 # package.json names exact versions.

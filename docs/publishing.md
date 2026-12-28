@@ -64,6 +64,54 @@ the same, and stops the run when it is not. Only the run of the newest commit on
 `main` goes through, and no list replaces a newer one, so an old run that is
 started again cannot free a blocked version.
 
+## Trying plugins in Athena first
+
+```bash
+pnpm local-store                            # every plugin
+pnpm local-store plugins/groq               # only these
+```
+
+It packs the plugins as they are in the checkout, signs them with a key made for this
+run, and serves them with a list of their own, only to this computer. It prints
+`PHI_PLUGIN_STORE_URL` and `PHI_PLUGIN_STORE_KEYS`: an Athena that runs from its
+sources and is started with both takes its plugins from there. The packaged Athena has
+its own two built in and does not read these.
+
+Run it again after a change. `--port` is for when 8791 is in use. Ctrl+C ends it, and
+nothing stays behind. It reads no release and writes nothing into the repository.
+
+## The packages for others
+
+Here the plugins use the sources of `sdk/`, `shared/` and `tools/`. Others use them as
+packages, which are releases of this repository and not on npm:
+
+| Package                        | What it is for                                                                                                                      | Release             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `@phi-ai/athena-plugin-sdk`    | The interface between Athena and a plugin: Athena and every plugin use it                                                           | `sdk-v<version>`    |
+| `@phi-ai/athena-plugin-shared` | The code in `shared/`, for plugins in another repository. Every file is an entry, such as `/ai-sdk/provider`                        | `shared-v<version>` |
+| `@phi-ai/athena-plugin-tools`  | The command `athena-plugin`, which checks, packs, signs and publishes the plugins of any repository. It has its own copy of the SDK | `tools-v<version>`  |
+
+A `package.json` names the address of the `.tgz` in the release, and the lockfile keeps
+its checksum. TypeScript finds the types only with `"moduleResolution": "bundler"`.
+
+`pnpm build:packages` makes all three in `packages/`, or only those it is given:
+`pnpm build:packages sdk`. The tests install them in an empty folder and pack plugins
+there.
+
+To release one, raise the version in its `package.json`, merge, and start
+[`packages.yml`](../.github/workflows/packages.yml) on `main` for it:
+
+1. **Test** runs all tests. Nothing it makes is used.
+2. **Build** makes the package. It may write nothing.
+3. **Release** makes the tag on the commit the run is for, then the release with the
+   package. It installs nothing.
+
+A tag that is there already ends the run, so what is released never changes. When the
+run stops between the tag and the release, delete the tag and start it again.
+
+No plugin of this repository contains the version of a package, so raising it changes
+none. A change of the code in `sdk/` or `shared/` still does, as below.
+
 ## Versions
 
 - A change of a plugin needs a higher version, also when only `shared/` or `sdk/`

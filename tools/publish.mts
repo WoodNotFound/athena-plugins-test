@@ -79,8 +79,9 @@ export async function confirmRelease(options: {
   throw new Error("the new list is not online yet");
 }
 
-if (import.meta.main) {
+export async function main(argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
+    args: argv,
     allowPositionals: true,
     options: { root: { type: "string", default: "." } },
   });
