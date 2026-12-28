@@ -16,7 +16,7 @@ Use Google's models in Athena with your own Gemini API key.
 - Reading replies aloud
 - Making podcasts
 
-The voices are those Google offers, and the ones made with your key's project. Google tells speakers apart only in recordings of up to 15 minutes, so it cannot put longer podcasts into words.
+The voices are those Google offers, and the ones made with your key's project. Gemini makes podcasts, but Athena does not offer it for putting them into words: Google tells speakers apart only in recordings of up to 15 minutes.
 
 Some jobs, such as making pictures, may need the paid tier.
 
