@@ -56,6 +56,16 @@ const write = async (folder: string, name: string, content: string | object) => 
 
 const ours = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 
+test("the shared code names its dependencies in the versions the plugins here use", async () => {
+  const shared = JSON.parse(await readFile(path.join(root, "shared/package.json"), "utf8"));
+  const names = Object.keys(shared.dependencies);
+  assert.ok(names.length > 0);
+  assert.deepEqual(
+    shared.dependencies,
+    Object.fromEntries(names.map((name) => [name, ours.dependencies[name]])),
+  );
+});
+
 /**
  * Installs from files and from npm with this repository's pnpm: another one may
  * take a version that was published a minute ago. What its lockfile has comes in

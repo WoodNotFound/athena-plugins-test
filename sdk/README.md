@@ -12,7 +12,7 @@ recognised by its name or code, never with `instanceof`.
 | `/im-channel`                                            | What an IM channel implements: its messages, cards and connection                                 |
 | `/im-helpers`                                            | Markdown, text splitting, streamed replies and a reconnecting loop for IM channels                |
 | `/socket-request`                                        | How the address, subprotocols and headers of a socket get the key                                 |
-| `/testing`                                               | `createTestApi`: what a plugin gets from Athena, for its tests                                    |
+| `/testing`                                               | `createTestApi`: a stand-in for `AthenaPluginApi`, for a plugin's tests                           |
 | `/model-category`, `/model-needs`, `/model-provider-pin` | What people choose a model for, and what a model must be able to do for it                        |
 | `/model-capabilities`                                    | Reads what OpenRouter and models.dev say about a model                                            |
 | `/image-generation`, `/request-images`                   | Picture requests and answers, and the pictures in a conversation                                  |
@@ -20,7 +20,6 @@ recognised by its name or code, never with `instanceof`.
 | `/address-class`                                         | Whether an address is on this Mac, on the local network or public                                 |
 | `/mask-secrets`                                          | Takes keys out of a text before it is shown or logged                                             |
 | `/errors`                                                | Errors a plugin throws for Athena to recognise                                                    |
-| `/testing`                                               | A stand-in for `AthenaPluginApi`, for a plugin's tests                                            |
 | `/package-format`                                        | A package and the list of plugins: their signatures and limits                                    |
 | `/store-index`                                           | What is in the list of plugins                                                                    |
 | `/version`                                               | Compares versions, and says which interface a plugin works with                                   |

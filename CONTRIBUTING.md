@@ -6,9 +6,10 @@ are all welcome.
 - **A mistake in a plugin**: open an issue with the plugin's version and what the
   vendor said, or a pull request. Leave out keys and conversations.
 - **Your own plugin**: it goes to `community/`; read
-  [community/README.md](community/README.md), and
-  [docs/model-providers.md](docs/model-providers.md) or
-  [docs/tool-plugins.md](docs/tool-plugins.md).
+  [community/README.md](community/README.md), and the guide for what it brings:
+  [docs/model-providers.md](docs/model-providers.md),
+  [docs/tool-plugins.md](docs/tool-plugins.md) or
+  [docs/im-bot-plugins.md](docs/im-bot-plugins.md).
 - **`shared/`, `sdk/` and `tools/`**: open an issue first. A change here can
   concern every plugin and Athena itself.
 

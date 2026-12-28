@@ -106,8 +106,10 @@ To release one, raise the version in its `package.json`, merge, and start
 3. **Release** makes the tag on the commit the run is for, then the release with the
    package. It installs nothing.
 
-A tag that is there already ends the run, so what is released never changes. When the
-run stops between the tag and the release, delete the tag and start it again.
+A tag that is there already ends the run, so the workflow never replaces a release.
+Somebody who may write to the repository still can, by hand; do not, and raise the
+version instead. When the run stops between the tag and the release, delete the tag and
+start it again.
 
 No plugin of this repository contains the version of a package, so raising it changes
 none. A change of the code in `sdk/` or `shared/` still does, as below.
@@ -131,8 +133,16 @@ none. A change of the code in `sdk/` or `shared/` still does, as below.
 - Data the plugin saved itself in another form needs one too; no check sees that.
 - The kind of a plugin, and the service or IM channel it is for, never change. No
   version may do that: it is another plugin.
-- `sdk/` has its own version, `PLUGIN_API_VERSION`. What only adds raises the
-  minor version; what breaks a plugin raises the major one.
+- `sdk/` has two versions, for two things:
+  - `PLUGIN_API_VERSION` in `sdk/src/athena-plugin.ts` is the version of the
+    interface. Athena has one, and `engines.athenaPluginApi` of a plugin says which
+    ones it works with. What only adds to the interface raises the minor version;
+    what breaks a plugin raises the major one. A mere fix does not raise it.
+  - `version` in `sdk/package.json` is the version of the package, and every release
+    of it needs a higher one. A mere fix raises only this one, by its last number. A
+    new version of the interface raises it too, by its minor or major number.
+- No code compares the two, and they need not be equal. The range for the SDK in the
+  `peerDependencies` of `shared/package.json` must take the version of the package.
 
 ## Blocking a version
 

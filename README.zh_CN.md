@@ -37,7 +37,7 @@ pnpm test
 pnpm package plugins/deepseek
 ```
 
-最后一条会生成 `dist/ai.phi.deepseek-1.0.0.athenapkg`。它没有签名，Athena 不会安装：`ai.phi.` 开头的 id 只有我们能发布。`community/` 里的插件打出来的包可以从文件安装，安装前会提示没有签名。
+最后一条会生成 `dist/ai.phi.deepseek-<version>.athenapkg`。它没有签名，Athena 不会安装：`ai.phi.` 开头的 id 只有我们能发布。`community/` 里的插件打出来的包可以从文件安装，安装前会提示没有签名。
 
 - [怎么写模型插件](docs/model-providers.zh_CN.md)
 - [怎么写工具插件](docs/tool-plugins.zh_CN.md)
