@@ -2,7 +2,7 @@
 
 [English](model-providers.md) | 简体中文
 
-模型插件把 Athena 接到一家厂商：用户安装插件、填 Key，然后在「模型」页选这家的模型。本文对应接口 1.0。类型说明见 [`sdk/`](../sdk/README.md)。
+模型插件把 Athena 接到一家厂商：用户安装插件、填 Key，然后在「模型」页选这家的模型。本文对应接口 1.1。类型说明见 [`sdk/`](../sdk/README.md)。
 
 ## 从现成的改起
 
@@ -38,7 +38,7 @@ pnpm package community/<作者>/<名字>
 | `manifestVersion`         | `1`                                                                                |
 | `id`                      | `community.<作者>.<名字>`。发布后不能改，用户的设置存在它名下                      |
 | `version`                 | 三段，如 `1.0.0`。每次发布都要升                                                   |
-| `engines.athenaPluginApi` | `^1.0.0`                                                                           |
+| `engines.athenaPluginApi` | `^1.0.0`；下文注明的地方写 `^1.1.0`                                                |
 | `meta.name`               | 至少写 `en`                                                                        |
 | `meta.summary`            | 一句话，最多 80 个字符，至少写 `en`                                                |
 | `meta.category`           | `vendor`（厂商）、`cloud`（聚合平台）、`local`（自己的服务器）、`decision`（决策） |
@@ -47,7 +47,7 @@ pnpm package community/<作者>/<名字>
 | `settings`                | 要用户填的内容                                                                     |
 | `contributes.providers[]` | 通常只有一个：`id`、`name`、`supports`、`offers`                                   |
 
-`supports` 是代码能回答的请求类型，顺序要和代码里注册的一样。`offers` 是页面上显示的用途：`chat`、`vision`、`embedding`、`image`、`speech`、`listen`、`decision`。
+`supports` 是代码能回答的请求类型，以及能做的[语音工作](#听和说)，顺序要和代码里注册的一样。`offers` 是页面上显示的用途：`chat`、`vision`、`embedding`、`image`、`speech`、`listen`、`decision`。
 
 文字可以写 `en`、`zh_CN`、`zh_TW`、`ja`、`ko`、`de`、`es`、`fr`、`nl`，缺的显示英文。
 
@@ -65,7 +65,7 @@ pnpm package community/<作者>/<名字>
 
 - 固定地址：`"sendTo": "https://api.example.com"`；
 - 旁边的一个 `url` 字段：`"sendTo": "baseUrl"`；
-- 旁边的一个 `select`，用于有多个站点的厂商。它必须是必填，每个选项写自己的 `origin`：
+- 旁边的一个 `select`，用于有多个站点的厂商。它必须是必填，每个选项有自己的 `value` 和 `origin`。`origin` 是不带路径的 `https` 地址：
 
 ```json
 "site": {
@@ -79,11 +79,27 @@ pnpm package community/<作者>/<名字>
 "apiKey": { "type": "secret", "required": true, "sendTo": "site" }
 ```
 
-换站点要换 Key：Key 是必填时，只换站点不填 Key 会被拒绝；不是必填时，旧 Key 会被去掉。代码里用 `await account.settings.get()` 读用户的选择。
+换站点要换 Key：Key 是必填时，只换站点不填 Key 会被拒绝；不是必填时，旧 Key 会被去掉。代码里用 `await account.settings.get()` 读用户的选择，也可以让 Athena 自己找到地址，见[发请求](#发请求)。
 
-代码看不到 Key：由 Athena 写进请求。如果厂商要用 Key 给请求签名，或它自己的包一定要拿到 Key，就在这个字段上写 `"givenToPlugin": true`，再用 `account.secrets.get("apiKey")` 读取；没有保存时返回 `undefined`。这要求 `engines.athenaPluginApi` 写 `^1.1.0`。安装前会告诉用户；已发布的插件开始要 Key 时，必须升主版本。每次用都重新读，不要写进日志、不要返回、不要保存。
+`url` 的 `default` 会像用户填的地址一样保存。它必须是 `https` 地址，或者 `localhost`、内网 IP 的 `http` 地址，否则插件装不上。
 
-要支持多个连接（例如两台服务器），把字段写在 `contributes.providers[].instances.fields`。这时模型带 `instanceId`，请求里有 `call.instanceId`，保存前的检查用 `validateInstance`。
+要支持多个连接（例如两台服务器），把字段写在 `contributes.providers[].instances.fields`。这时模型带 `instanceId`，请求里有 `call.instanceId`，保存前的检查用 `validateInstance`。它的 `fetch(field, path, init)` 填的是 `url` 字段的名字，不是地址。只有一台服务器就不需要连接：`url` 也可以直接写在 `settings` 里。
+
+### 插件自己要用 Key
+
+代码看不到 Key：由 Athena 写进请求。如果厂商要用 Key 给请求签名，或它自己的包一定要拿到 Key，就在这个字段上写明：
+
+```json
+"secretKey": { "type": "secret", "sendTo": "https://api.example.com", "givenToPlugin": true }
+```
+
+再用 `account.secrets.get("secretKey")` 读取；要读某个连接的 Key，把 `instanceId` 也传进去。这要求 `engines.athenaPluginApi` 写 `^1.1.0`。
+
+- 当前设置里的地址没有保存过 Key 时，返回 `undefined`。字段没写 `givenToPlugin` 时，报错 `secret_not_given`。
+- 只能读这个插件自己的字段，读不到别的插件的 Key。
+- 要在保存之前检查这样的 Key，用 `validateSettings` 和 `validateInstance` 收到的 `secret`：`await secret("secretKey")`。
+- 安装前会告诉用户；已发布的插件开始要 Key 时，必须升主版本。
+- 用户可能换了 Key，所以每次用都重新读。不要写进日志、不要返回、不要保存。
 
 ## 代码
 
@@ -110,7 +126,10 @@ export const examplePlugin: AthenaPlugin = {
 - `PLACEHOLDER_KEY`、`context.baseUrl`、`context.fetch` 三样都要交给 SDK。少一样，它就会去读环境变量，或绕过 Athena。真正的 Key 由 Athena 写入，SDK 自己加的其他 Key 或登录头都会被去掉。
 - 地址由用户填时，`address` 写 `{ field: "baseUrl", path: "/v1" }`；服务器可能不要 Key 时，把 Key 设为 `optional`。
 - `context.fetch` 只把 Key 发给厂商自己的地址。对其他 https 地址的 GET 算下载：不带请求头，最大 20 MB。其他的一律拒绝。
-- `supports` 由给出的模型种类决定，顺序是 `responses`、`chat`、`embeddings`、`image`、`transcribe`。
+- `supports` 由给出的模型种类决定，顺序是 `responses`、`chat`、`embeddings`、`image`、`transcribe`。厂商的听和说另外加到它返回的 provider 上，写法见 `plugins/gemini/src/provider.ts`。
+- 向量的维数通过 `embedding.size`（这个 SDK 自己的选项）告诉 SDK；SDK 有通用的维数字段时，用 `embedding.dimensions`。
+- 需要长连接的 SDK 在这里用不了：`context` 只有 `fetch`。
+- 新的 `@ai-sdk/*` 包写进 `package.json`，版本号要写死。
 - 自己抛的错误，用代码当消息，例如 `output_limit_unknown`。别的消息会被换成错误的名字，因为 SDK 的错误里可能有整段对话。
 
 ### 发请求
@@ -125,23 +144,26 @@ api.fetch("https://api.example.com/v1/models", {
 ```
 
 - 写死的地址必须是公网 `https`。用户填的地址写成 `api.fetch({ account, field: "baseUrl", path: "/v1/models" }, …)`，只有这样才能访问 `http` 和内网，而且 `http` 只能用于内网。
+- `field` 也可以写 Key 的字段：`api.fetch({ account, field: "apiKey", path }, …)` 会发往它的 `sendTo` 对应的地址，代码不用管用户选了哪个站点。`path` 从这个地址开始，不能通到别的地址。
 - 不跟随重定向。
 - `secret` 里写 `optional: true`，没有 Key 时也能发。
+- 不用 `createAiSdkProvider`、直接用 AI SDK 包时，把 `api.fetch` 或调用它的函数作为 `fetch` 传给 SDK。不传，它就会用全局的 `fetch`，而我们的检查看不出来，要靠插件自己的测试发现：`test-support/harness.ts` 会让全局的 `fetch` 直接报错。
 
 ### 模型列表
 
 `listModels` 限 10 秒。模型出现在哪里由 `kinds` 和 `capabilities` 决定：
 
-| 位置       | 需要                                                      |
-| ---------- | --------------------------------------------------------- |
-| 对话、记忆 | `responses`，且 `tools` 不是 `false`                      |
-| 视觉       | `responses`，且 `vision` 不是 `false`                     |
-| 安全检查   | `chat`                                                    |
-| 向量       | `embeddings`，且 `embeddingDimensions` 是 `1024` 或不知道 |
-| 图片       | `image` 或 `images`                                       |
-| 语音       | `speech`                                                  |
-| 听写       | `transcribe`                                              |
-| 决策       | `decisions`                                               |
+| 位置           | 需要                                                         |
+| -------------- | ------------------------------------------------------------ |
+| 对话、记忆     | `responses`，且 `tools` 不是 `false`                         |
+| 视觉           | `responses`，且 `vision` 不是 `false`                        |
+| 安全检查       | `chat`                                                       |
+| 向量           | `embeddings`，且 `embeddingDimensions` 是 `1024` 或不知道    |
+| 图片           | `image` 或 `images`                                          |
+| 听写、通话     | `hearLive`，且 `capabilities.speech` 里写了 `partials: true` |
+| 对讲、语音消息 | `hearFile`                                                   |
+| 朗读           | `speak`                                                      |
+| 决策           | `decisions`                                                  |
 
 - **不知道就不写。** 写 `false` 会让模型从那个位置消失。
 - 每个模型都写 `kinds`。只能做向量的模型不能写 `responses`。
@@ -150,7 +172,7 @@ api.fetch("https://api.example.com/v1/models", {
 
 ### 检查 Key
 
-保存 Key 之前会调用 `validateSettings`。它抛出任何错误都会拒绝保存，原来的设置不变。用 `checkKey`（`shared/check-key.ts`）：
+Key、它发往的地址或必填字段有变化时，保存插件自己的设置之前会调用 `validateSettings`，限 10 秒。它抛出任何错误都会拒绝保存，原来的设置不变。用 `checkKey`（`shared/check-key.ts`）：
 
 ```ts
 validateSettings: ({ fetch }, account) =>
@@ -159,7 +181,8 @@ validateSettings: ({ fetch }, account) =>
 
 - 用传进来的 `fetch`：只有它拿得到正要保存的 Key。
 - **先确认乱写的 Key 会被拒绝。** 有些厂商的模型列表谁都能读。
-- 用户会看到 `key_rejected`、`address_unreachable`、`vendor_unavailable` 或 `vendor_refused` 对应的说明，以及厂商的原话。
+- 用户会看到 `key_rejected`、`address_unreachable`、`vendor_unavailable` 或 `vendor_refused` 对应的说明，以及厂商的原话。Athena 会去掉里面的 Key，并截短。
+- 401 和 403 表示 Key 不对，2xx 和 429 表示 Key 可用。厂商的回答不是这样时，给 `checkKey` 传 `rejects` 或 `accepts`：`checkKey(send, { rejects: (status, body) => … })`。
 
 ### 回答
 
@@ -169,6 +192,67 @@ validateSettings: ({ fetch }, account) =>
 - 不要重试，也不要换成别的模型。这由 Athena 决定。
 - 做不到就说明，不要悄悄丢掉图片或工具。
 - 向量是 1024 维。请求里不会写，插件要自己向厂商要。
+
+### 听和说
+
+`supports` 里有三项语音能力，每一项都要在 provider 上写一个同名的方法。`engines.athenaPluginApi` 要写 `^1.1.0`。
+
+| 能力       | 做什么                        | Athena 用在哪        |
+| ---------- | ----------------------------- | -------------------- |
+| `hearLive` | 边说边转成文字                | 听写和通话           |
+| `hearFile` | 把整段录音转成文字            | 对讲、语音消息、播客 |
+| `speak`    | 逐字读出文字，还需要 `voices` | 朗读、通话、播客     |
+
+写了能力却没有对应的方法，或者有方法却没写能力，插件都启动不了。类型和每个调用的含义见 `sdk/src/speech.ts`。断句、打断、切分文字、重试和播放都由 Athena 负责，插件一次只做一件事。
+
+模型能做什么写在 `capabilities.speech` 里，`kinds` 里写能力的名字。不知道的就不写：
+
+```ts
+{
+  id: "example-listen",
+  kinds: ["hearLive"],
+  capabilities: { speech: { hearLive: { partials: true, words: 100 } } },
+}
+```
+
+- **`hearLive`** 一次收到一段话，最长 20 秒，格式是 PCM16、单声道、16 kHz。`audio` 结束就是在要最终的文字。每个 `partial` 都是这段话到目前为止的全部文字，`final` 只在最后出现一次。只有写了 `partials: true` 的模型才会用于听写和通话。厂商只收整段录音时，不写 `hearLive`，改写 `hearFile`。
+- **`hearFile`** 用 `file.read()` 读录音，每次调用都从头开始。录音本来就在磁盘上时才有 `file.path`，不要依赖它，也不要把声音写成文件。只有用 `speakersUpToSeconds` 说明能分辨说话人的模型，才会被要求 `speakers`。
+- **`speak`** 返回 PCM16、单声道、24 kHz 的声音。`voice` 是 `voices` 里某个声音的 id；不认识的要报错，不要换成别的。`speed` 只会在模型写明的范围内。`direction` 用平常的话说明怎么读，由插件转成厂商看得懂的写法。
+- `languages` 把最可能的排在前面，`words` 把最重要的排在前面，能用多少用多少。
+- `signal` 中止时，停下手里的工作。
+
+出错时抛出 `SpeechError`，代码是下面几个之一，这样 Athena 才分得清是 Key 被拒绝还是连接断了：
+
+| 代码           | 什么时候用                                   |
+| -------------- | -------------------------------------------- |
+| `key_rejected` | 厂商不接受这个 Key                           |
+| `quota`        | 账户额度用完，或者请求太频繁                 |
+| `unreachable`  | 没有回应或连接断开，值得再试                 |
+| `unsupported`  | 模型做不到：声音、语言、长度或文件类型不支持 |
+| `refused`      | 厂商因为别的原因拒绝                         |
+
+`detail` 是写进日志的。只写状态码和厂商的错误代码（`429 concurrent_limit_exceeded`），不要写厂商的原话，里面可能有用户说过的内容。
+
+长连接用 `api.webSocket(target, init)` 打开。它返回一个只能连接这个地址的 `WebSocket` 构造函数，规则和 `api.fetch` 一样，Key 由 Athena 写入。厂商自己的包如果接受 `webSocket`，也可以把它传进去，Key 写 `PLACEHOLDER_KEY`：
+
+```ts
+async hearLive(call) {
+  const { account } = call;
+  const Socket = await api.webSocket("wss://api.example.com", { account, secret });
+  return hearOverSocket(new Socket("wss://api.example.com/v1/listen"), call, liveWire());
+},
+```
+
+用户更换或删除 Key、地址后，已有的连接会关闭，这个构造函数会抛出 `connection_changed`。所以每次连接都要重新获取，并且带上 `account`：不带的话，任何一个账号换了 Key 都会关掉这条连接。
+
+`shared/speech/` 里有现成的代码：
+
+- `live-socket.ts`：`hearOverSocket` 通过长连接听完一段话。插件给它一个 `LiveWire`，说明厂商会发来什么、要收到什么。
+- `failures.ts`：`answered` 把被拒绝的请求变成 `SpeechError`，只带厂商的错误代码，不带原话。
+- `at-once.ts`：`createAtOnce` 让同时进行的请求不超过厂商对一个账户的限制，遇到 429 会再试。播客、朗读和通话可能同时发请求，彼此并不知道。
+- `wav.ts`：`soundOfWav` 把任何采样率的 WAV 文件转成 `speak` 要返回的声音。
+
+`plugins/elevenlabs/` 只做听和说，用到了前三个。
 
 ## 隐私
 
@@ -180,9 +264,9 @@ validateSettings: ({ fetch }, account) =>
 
 ## 介绍和图标
 
-介绍先用一句话说明是什么，再写怎么开始（带申请 Key 的链接）、能用在哪、费用和数据去向。只写在厂商网站上查证过的内容。厂商会用数据训练、只服务部分地区、只供试用的，要写明。HTML 和脚本不会显示。最大 256 KB。
+介绍先用一句话说明是什么，再写怎么开始（带申请 Key 的链接）、能用在哪、费用和数据去向。用平常的话写，不提模型名。只写在厂商网站上查证过的内容。厂商会用数据训练、只服务部分地区、只供试用的，要写明。HTML 和脚本不会显示。最大 256 KB。
 
-图标小于 64 KB，显示在白底上。SVG 要有数字的 `width` 和 `height`，路径里的数字不能连在一起，否则 macOS 画不出来。厂商图标可以从 Lobe Icons 取（在空文件夹里运行 `npm pack @lobehub/icons-static-svg@1.107.0`），再用这个工具整理：
+图标小于 64 KB，显示在白底上。SVG 要有数字的 `width` 和 `height`，路径里的数字不能连在一起，否则 macOS 画不出来。厂商图标可以从 Lobe Icons 取（在空文件夹里运行 `npm pack @lobehub/icons-static-svg@1.107.0`，不要写进 `package.json`）；那里没有的，从厂商自己的网站取。再用这个工具整理：
 
 ```bash
 node tools/tidy-svg.mjs <下载的>.svg <插件文件夹>/icon.svg
@@ -197,6 +281,10 @@ node tools/tidy-svg.mjs <下载的>.svg <插件文件夹>/icon.svg
 ## 测试
 
 `createTestApi`（`@phi-ai/athena-plugin-sdk/testing`）给插件的东西和 Athena 一样，对 Key 和地址的规则也一样，厂商由一个函数代替。用 AI SDK 的 provider 可以用 `test-support/harness.ts`。测试里不用真实 Key、真实厂商和用户数据。
+
+测试语音时，`test-support/vendor-socket.ts` 的 `vendorSockets()` 代替厂商那一端的长连接，把它的 `webSocket` 传给 `createTestApi` 或 `harness.ts`。`test-support/wav.ts` 可以生成 WAV 文件。
+
+`sdk/fixtures/requests/` 里有 Athena 发出的请求和插件回答的样本。怎么和它们比较，回答有意改变后怎么重新保存，见 `test-support/requests.ts`。
 
 提 PR 之前，用自己的 Key 在 Athena 里试：
 

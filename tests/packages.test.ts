@@ -111,8 +111,14 @@ for (const folder of ours)
         "it has no tool, and no provider has offers",
       );
     }
-    const body = await readFile(path.join(folder, "README.zh_CN.md"), "utf8");
-    assert.match(body, chinese, "README.zh_CN.md is not in Chinese");
+    for (const name of ["README.md", "README.zh_CN.md"]) {
+      const text = (await readFile(path.join(folder, name), "utf8"))
+        .split("\n")
+        .filter((line) => line.trim() && !line.startsWith("#"));
+      assert.ok(text.length > 0, `${name} has no text below its headings`);
+      if (name === "README.zh_CN.md")
+        assert.match(text.join("\n"), chinese, `${name} is not in Chinese`);
+    }
   });
 
 for (const folder of ours)

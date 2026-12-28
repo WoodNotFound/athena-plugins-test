@@ -91,7 +91,26 @@ Add it to `blocked.json` and merge:
 ]
 ```
 
-Athena stops these versions as soon as it has the new list, and installs a fixed
+A version that has no release here is taken for a typing error: `pnpm check` and the
+release stop. The exception is a version somebody signed with a stolen key. It is
+only on people's computers, or its release was deleted, and still has to be
+blocked. Give it an entry of its own with `"unpublished": true`:
+
+```json
+{
+  "id": "ai.phi.example",
+  "versions": ["1.0.7"],
+  "reason": { "en": "It was not made by us.", "zh_CN": "这个版本不是我们发布的。" },
+  "unpublished": true
+}
+```
+
+It concerns every version of its entry, and none of them is looked for any more, so
+do not use it for a version that was released. It only changes this check: the
+versions are in the list like any other blocked ones, and the list does not say
+that they were unpublished.
+
+Athena stops the blocked versions as soon as it has the new list, and installs a fixed
 one if there is one. A blocked version is never published again: raise the version.
 
 ## The keys
