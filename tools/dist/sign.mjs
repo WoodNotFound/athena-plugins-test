@@ -1691,9 +1691,9 @@ function buildIndex(input) {
       throw new Error(`${read.id} ${read.entry.version} is there twice`);
     plugins.set(read.id, [...versions, read]);
   }
-  for (const { id, versions } of input.blocked)
+  for (const { id, versions, unpublished } of input.blocked)
     for (const version of versions)
-      if (!plugins.get(id)?.some(({ entry }) => entry.version === version))
+      if (!unpublished && !plugins.get(id)?.some(({ entry }) => entry.version === version))
         throw new Error(
           `blocked.json: ${id} ${version} was never published; is it a typing error?`
         );
@@ -1798,13 +1798,18 @@ function readPackage({ url, bytes }) {
 function parseBlocked2(value) {
   if (!Array.isArray(value)) throw new Error("blocked.json must be a list");
   return value.map((item) => {
-    const { id, versions, reason } = item ?? {};
+    const { id, versions, reason, unpublished } = item ?? {};
     if (typeof id !== "string") throw new Error("blocked.json: an id is missing");
     if (!Array.isArray(versions) || !versions.length || !versions.every(isVersion))
       throw new Error(`blocked.json: ${id} needs a list of versions`);
     if (!reason?.en?.trim() || !Object.values(reason).every((text) => typeof text === "string"))
       throw new Error(`blocked.json: ${id} needs a reason in English`);
-    return { id, versions, reason };
+    return {
+      id,
+      versions,
+      reason,
+      ...unpublished === true && { unpublished }
+    };
   });
 }
 async function packagesIn(work, folder) {
@@ -1977,8 +1982,9 @@ async function refuseOthers(file, bytes, source) {
       throw new Error(`${name} in ${file} is not the one of its source`);
   }
 }
-if (import.meta.main) {
+async function main(argv) {
   const { values, positionals } = parseArgs({
+    args: argv,
     allowPositionals: true,
     options: {
       key: { type: "string", default: "primary" },
@@ -2006,6 +2012,6 @@ if (import.meta.main) {
   });
   console.log(`List ${index.serial} with ${index.plugins.length} plugins.`);
 }
-export {
-  signRelease
-};
+
+// <stdin>
+await main(process.argv.slice(2));

@@ -32,14 +32,16 @@ import {
   type Send,
 } from "./format-probe";
 import { createModelCatalog, discover } from "./model-catalog";
+import { createSpeech } from "./speech";
 
-const supports = [
+const requests = [
   "responses",
   "chat",
   "embeddings",
   "images",
   "images.edit",
 ] as const satisfies readonly RequestKind[];
+const supports = [...requests, "hearFile", "speak"] as const;
 
 export function createOpenAICompatibleProvider(api: AthenaPluginApi): PluginProvider {
   const catalogs = publicCatalogs(api);
@@ -51,7 +53,7 @@ export function createOpenAICompatibleProvider(api: AthenaPluginApi): PluginProv
   });
 
   async function answer(call: PluginProviderCall): Promise<Response> {
-    if (!supports.some((kind) => kind === call.kind)) throw new Error("unsupported_request_kind");
+    if (!requests.some((kind) => kind === call.kind)) throw new Error("unsupported_request_kind");
     const instance = await connections.find(call.account, call.instanceId);
     const base = baseOf(instance.settings);
     const send = connections.sendFor(call.account, instance);
@@ -158,6 +160,7 @@ export function createOpenAICompatibleProvider(api: AthenaPluginApi): PluginProv
     },
     listModels: modelCatalog.list,
     call: async (call) => handedOn(await answer(call)),
+    ...createSpeech(connections),
     test: createModelTest(api, connections),
   };
 }

@@ -1,5 +1,8 @@
 import { after } from "node:test";
-import type { PluginField } from "@phi-ai/athena-plugin-sdk/athena-plugin";
+import type {
+  PluginField,
+  PluginWebSocketConstructor,
+} from "@phi-ai/athena-plugin-sdk/athena-plugin";
 import { createTestApi } from "@phi-ai/athena-plugin-sdk/testing";
 
 export const KEY = "sk-Fx9Qr7Lm2Vz-test-key";
@@ -32,6 +35,8 @@ export function harness(
     keyOrigin?: string;
     /** What the vendor answers. Without it requests really go out. */
     answer?: (request: VendorRequest) => Response | Promise<Response>;
+    /** The sockets of `vendorSockets`, for a vendor that is reached by one. */
+    webSocket?: PluginWebSocketConstructor;
   } = {},
 ) {
   globalThis.fetch = () => {
@@ -79,6 +84,7 @@ export function harness(
     },
     settings,
     secrets,
+    webSocket: options.webSocket,
     fetch: answer
       ? async (target, init = {}) => {
           init.signal?.throwIfAborted();

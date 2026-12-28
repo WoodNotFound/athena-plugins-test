@@ -2,7 +2,7 @@
 
 ## dsh-im
 
-The text splitting and the edit-in-place reply stream in `src/im-helpers` are
+The text splitting and the edit-in-place reply stream in `im-helpers` are
 ported to TypeScript from dsh-im at commit `0694642`.
 
 [Upstream source](https://github.com/xmanrui/dsh-im/tree/0694642/src/channels)

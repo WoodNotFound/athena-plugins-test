@@ -99,7 +99,7 @@ api.tools.register("get_rate", async (input, { account, signal }) => {
 ```
 
 - **参数**：Athena 会先按 `inputSchema` 检查，有错就告诉模型。`inputSchema` 表达不了的限制，由工具自己检查。
-- **请求**：都走 `api.fetch`。它负责附上 Key，并且只发给这个字段的 `sendTo` 写的地址。详见[模型插件说明的「设置」一节](model-providers.zh_CN.md#设置)。
+- **请求**：带 Key 的走 `api.fetch`。它负责附上 Key，并且只发给这个字段的 `sendTo` 写的地址，详见[模型插件说明的「发请求」一节](model-providers.zh_CN.md#发请求)。其他请求可以用全局的 `fetch`。
 - **`signal`**：用户点停止，或者超过 60 秒，它就会中止。每个请求都要带上它。
 - **结果**：返回 `{ text }`；要带图片时返回 `{ content }`，最多四张 PNG、JPEG 或 WebP，每张不超过 5 MB。只返回模型用得上的内容，不要把服务的回答原样全给。`language` 是 Athena 的界面语言，服务支持多种语言时可以用。
 - **出错**：抛出 `Error`，写清楚出了什么问题、能怎么办。模型看到后会告诉用户，大约只保留前 200 个字符。不要把失败当成正常结果返回。`write` 的工具失败后不要自己重试，因为上一次可能已经成功了。

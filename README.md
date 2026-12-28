@@ -43,13 +43,14 @@ pnpm test
 pnpm package plugins/deepseek
 ```
 
-The last one writes `dist/ai.phi.deepseek-1.0.0.athenapkg`. It has no signature,
+The last one writes `dist/ai.phi.deepseek-<version>.athenapkg`. It has no signature,
 so Athena does not install it: only we publish ids that start with `ai.phi.`. A
 package of a plugin in `community/` can be installed from its file, after a
 warning that nobody signed it.
 
 - [Writing a model provider](docs/model-providers.md)
 - [Writing a tool plugin](docs/tool-plugins.md)
+- [Writing an IM bot plugin](docs/im-bot-plugins.md)
 - [How packages are made, signed and published](docs/publishing.md)
 - [Contributing](CONTRIBUTING.md)
 - [Reporting a security problem](SECURITY.md)

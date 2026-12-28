@@ -20,7 +20,10 @@ const DIST = path.join(import.meta.dirname, "dist");
 export async function stepBundle(step: (typeof STEPS)[number]): Promise<string> {
   const root = path.resolve(import.meta.dirname, "..");
   const { outputFiles, metafile } = await build({
-    entryPoints: [path.join(import.meta.dirname, `${step}.mts`)],
+    stdin: {
+      contents: `import { main } from "./${step}.mts";\nawait main(process.argv.slice(2));\n`,
+      resolveDir: import.meta.dirname,
+    },
     absWorkingDir: root,
     bundle: true,
     format: "esm",

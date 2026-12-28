@@ -113,9 +113,9 @@ api.tools.register("get_rate", async (input, { account, signal }) => {
 
 - **Input.** Athena checks it against `inputSchema` first, and tells the model
   what is wrong with it. What a schema cannot say, the tool checks.
-- **Requests** go through `api.fetch`, which puts the key in and sends it only to
-  the address in the field's `sendTo`. ["Settings"](model-providers.md#settings)
-  has the details.
+- **Requests** with a key go through `api.fetch`, which puts the key in and sends it
+  only to the address in the field's `sendTo`. ["Requests"](model-providers.md#requests)
+  has the details. Others may use the global `fetch`.
 - **`signal`** is aborted when the person stops, and after 60 seconds. Pass it on
   to every request.
 - **Answer.** Return `{ text }`, or `{ content }` with texts and at most four

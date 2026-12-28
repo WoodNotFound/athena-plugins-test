@@ -9,6 +9,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import {
   pluginBinding,
   providersOf,
@@ -110,7 +111,7 @@ export async function checkLists(
   await read("blocked.json", (value) =>
     parseBlocked(value).flatMap((blocked) =>
       blocked.versions
-        .filter((version) => !versions.get(blocked.id)?.includes(version))
+        .filter((version) => !blocked.unpublished && !versions.get(blocked.id)?.includes(version))
         .map((version) => `${blocked.id} ${version} was never published`),
     ),
   );
@@ -222,7 +223,8 @@ function versionProblems(
     return [
       `${version} is signed with a key that was replaced: raise the version above ${latest.version}`,
     ];
-  if (compareVersions(version, latest.version) < 0)
+  // Two that differ in what follows a + are the same one to Athena.
+  if (version !== latest.version && compareVersions(version, latest.version) <= 0)
     return [`${version} is not above ${latest.version}, which is published`];
   let changes: string[];
   try {
@@ -235,8 +237,12 @@ function versionProblems(
   return changes.map((change) => `${change}: this needs a new major version`);
 }
 
-if (import.meta.main) {
-  const root = path.resolve(import.meta.dirname, "..");
+export async function main(argv: string[]): Promise<void> {
+  const { values } = parseArgs({
+    args: argv,
+    options: { root: { type: "string", default: "." } },
+  });
+  const root = path.resolve(values.root);
   const published = await readPublished(
     root,
     githubReleases(await readRepository(root)),

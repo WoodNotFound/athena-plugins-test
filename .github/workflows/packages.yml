@@ -1,0 +1,101 @@
+name: Packages
+
+# Releases the SDK, the shared code or the tools for those who build on them:
+# docs/publishing.md. Started by hand, for one package, in the version its
+# package.json has. Like publish.yml it does nothing in a fork.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: The package to release
+        type: choice
+        options: [sdk, shared, tools]
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: packages
+  cancel-in-progress: false
+
+jobs:
+  # Runs the code of the plugins. Nothing of this job goes on to another.
+  test:
+    if: vars.PUBLISH_PLUGINS == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm test
+
+  build:
+    if: vars.PUBLISH_PLUGINS == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm build:packages "$PACKAGE"
+        env:
+          PACKAGE: ${{ inputs.package }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: packages
+          if-no-files-found: error
+          retention-days: 3
+
+  # May write to the repository: no checkout, no install, no code of ours.
+  release:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: packages
+      - name: Tag this commit and release the package
+        run: |
+          file=$(ls packages)
+          version=${file#"athena-plugin-$PACKAGE-"}
+          version=${version%.tgz}
+          if ! [[ "$file" == "athena-plugin-$PACKAGE-$version.tgz" &&
+            "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::This is not one package of $PACKAGE: $file"
+            exit 1
+          fi
+          tag="$PACKAGE-v$version"
+          # Fails when the tag is there, so a released version never changes. With
+          # `gh release create --target` the package would go to the old tag.
+          if ! gh api "repos/$GH_REPO/git/refs" --silent \
+            -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"; then
+            echo "::error::$tag could not be made. If it is there, raise the version in $PACKAGE/package.json."
+            exit 1
+          fi
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          gh release create "$tag" "packages/$file" --verify-tag --latest=false \
+            "--prerelease=$prerelease" --title "$tag" --notes "Made from $GITHUB_SHA."
+        env:
+          PACKAGE: ${{ inputs.package }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}

@@ -42,7 +42,7 @@ export interface PublishedPackage {
  */
 export function buildIndex(input: {
   packages: readonly PublishedPackage[];
-  blocked: readonly BlockedVersion[];
+  blocked: readonly BlockedEntry[];
   /** Ids in the order they are shown; the others follow by id. */
   order: readonly string[];
   serial: number;
@@ -57,9 +57,9 @@ export function buildIndex(input: {
       throw new Error(`${read.id} ${read.entry.version} is there twice`);
     plugins.set(read.id, [...versions, read]);
   }
-  for (const { id, versions } of input.blocked)
+  for (const { id, versions, unpublished } of input.blocked)
     for (const version of versions)
-      if (!plugins.get(id)?.some(({ entry }) => entry.version === version))
+      if (!unpublished && !plugins.get(id)?.some(({ entry }) => entry.version === version))
         throw new Error(
           `blocked.json: ${id} ${version} was never published; is it a typing error?`,
         );
@@ -186,17 +186,30 @@ export function readPackage({ url, bytes }: PublishedPackage): ReadPackage {
   };
 }
 
+export interface BlockedEntry extends BlockedVersion {
+  /**
+   * There is no release of these: they were signed with a stolen key. Without
+   * it a version that is not there is taken for a typing error.
+   */
+  unpublished?: true;
+}
+
 /** `blocked.json`, held to more than Athena asks of the list. */
-export function parseBlocked(value: unknown): BlockedVersion[] {
+export function parseBlocked(value: unknown): BlockedEntry[] {
   if (!Array.isArray(value)) throw new Error("blocked.json must be a list");
-  return value.map((item: Partial<BlockedVersion> | null) => {
-    const { id, versions, reason } = item ?? {};
+  return value.map((item: Partial<BlockedEntry> | null) => {
+    const { id, versions, reason, unpublished } = item ?? {};
     if (typeof id !== "string") throw new Error("blocked.json: an id is missing");
     if (!Array.isArray(versions) || !versions.length || !versions.every(isVersion))
       throw new Error(`blocked.json: ${id} needs a list of versions`);
     if (!reason?.en?.trim() || !Object.values(reason).every((text) => typeof text === "string"))
       throw new Error(`blocked.json: ${id} needs a reason in English`);
-    return { id, versions, reason };
+    return {
+      id,
+      versions,
+      reason,
+      ...(unpublished === true && { unpublished }),
+    };
   });
 }
 

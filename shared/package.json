@@ -1,0 +1,27 @@
+{
+  "name": "@phi-ai/athena-plugin-shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What several Athena plugins need: AI SDK providers, model lists, key checks, speech and IM",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phibrowser/athena-plugins.git",
+    "directory": "shared"
+  },
+  "type": "module",
+  "exports": {
+    "./*": "./*.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "4.0.43",
+    "@ai-sdk/provider-utils": "5.0.98"
+  },
+  "devDependencies": {
+    "@phi-ai/athena-plugin-sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "@phi-ai/athena-plugin-sdk": "^1.1.0"
+  }
+}

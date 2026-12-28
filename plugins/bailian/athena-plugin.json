@@ -1,0 +1,42 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.bailian",
+  "version": "1.0.0",
+  "engines": { "athenaPluginApi": "^1.1.0" },
+  "meta": {
+    "name": { "en": "Alibaba Cloud Model Studio", "zh_CN": "阿里云百炼" },
+    "summary": {
+      "en": "Use Alibaba Cloud to hear and to speak, with your own API key.",
+      "zh_CN": "用你自己的 API Key，让阿里云百炼负责语音识别和朗读。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "host": {
+      "type": "url",
+      "required": true,
+      "label": { "en": "API Host", "zh_CN": "API Host" },
+      "description": {
+        "en": "Model Studio shows it when you create the API key. It starts with https:// and names the region: cn-beijing or ap-southeast-1.",
+        "zh_CN": "创建 API Key 后，百炼会在弹窗里显示。地址以 https:// 开头，并带有地域：cn-beijing 或 ap-southeast-1。"
+      }
+    },
+    "apiKey": {
+      "type": "secret",
+      "required": true,
+      "sendTo": "host",
+      "label": { "en": "API key", "zh_CN": "API Key" }
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "bailian",
+        "name": { "en": "Alibaba Cloud Model Studio", "zh_CN": "阿里云百炼" },
+        "supports": ["hearLive", "hearFile", "speak"],
+        "offers": ["listen", "speech"]
+      }
+    ]
+  }
+}

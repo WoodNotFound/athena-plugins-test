@@ -1,6 +1,6 @@
 Use the models Groq hosts in Athena with your own Groq API key.
 
-**Version 1.0.1** only tries out how plugins update. Nothing else changed.
+**Version 1.0.2** corrects this introduction: Groq can be used for walkie-talkie and voice messages, not for dictation.
 
 ### Getting started
 
@@ -11,7 +11,7 @@ Use the models Groq hosts in Athena with your own Groq API key.
 ### Where you can use it
 
 - Conversation
-- Dictation
+- Walkie-talkie and voice messages
 
 ### Cost and data
 

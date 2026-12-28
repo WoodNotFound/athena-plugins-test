@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "ai.phi.jina",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "engines": { "athenaPluginApi": "^1.0.0" },
   "meta": {
     "name": { "en": "Jina AI", "zh_CN": "Jina AI" },

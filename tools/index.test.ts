@@ -202,6 +202,12 @@ test("a blocked version is not offered, and its plugin stays known", () => {
   assert.deepEqual(versionsOf(all), []);
   assert.equal(all.files.size, 0);
   assert.throws(() => block("1.1.1"), /ai\.phi\.a 1\.1\.1 was never published/);
+  // Signed with a stolen key, and only on people's computers.
+  const reason = { en: "Not ours." };
+  const stolen = parseBlocked([{ id: "ai.phi.a", versions: ["1.1.1"], reason, unpublished: true }]);
+  assert.deepEqual(build(packages, { blocked: stolen }).index.blocked, [
+    { id: "ai.phi.a", versions: ["1.1.1"], reason },
+  ]);
 });
 
 test("what cannot be right is refused", () => {

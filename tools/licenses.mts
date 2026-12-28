@@ -72,7 +72,9 @@ async function licenseTexts(root: string, name: string): Promise<string[]> {
   if (!licenses.length && existsSync(ours)) licenses.push(ours);
   if (!licenses.length) return [];
   const texts = await Promise.all(
-    [...licenses, ...named(/^notice([.-].*)?$/i)].map((file) => readFile(file, "utf8")),
+    [...licenses, ...named(/^(notice|third_party_notices)([.-].*)?$/i)].map((file) =>
+      readFile(file, "utf8"),
+    ),
   );
   return texts.map((text) => text.replaceAll("\r\n", "\n").trim());
 }

@@ -60,6 +60,10 @@ test("any change of the package needs a version above every published one", asyn
     await check(t, { manifest: manifestOf(ID, "1.9.0") }, { manifest: manifestOf(ID, "1.10.0") }),
     /1\.9\.0 is not above 1\.10\.0/,
   );
+  only(
+    await check(t, { manifest: manifestOf(ID, "1.0.0+2") }, {}),
+    /1\.0\.0\+2 is not above 1\.0\.0/,
+  );
 });
 
 test("a breaking change needs a major version", async (t) => {

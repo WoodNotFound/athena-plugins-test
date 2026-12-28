@@ -216,15 +216,20 @@ async function filesIn(folder: string, except: readonly string[] = []): Promise<
   return found.sort();
 }
 
-if (import.meta.main) {
+export async function main(argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
+    args: argv,
     allowPositionals: true,
-    options: { all: { type: "boolean" }, out: { type: "string" } },
+    options: {
+      all: { type: "boolean" },
+      out: { type: "string" },
+      root: { type: "string", default: "." },
+    },
   });
-  const root = path.resolve(import.meta.dirname, "..");
+  const root = path.resolve(values.root);
   const sources = values.all ? pluginFolders(root) : positionals;
   if (!sources.length) {
-    console.error("Usage: pnpm package <plugin folder>... | --all [--out dir]");
+    console.error("Usage: package <plugin folder>... | --all [--out <folder>]");
     process.exit(2);
   }
   const out = path.resolve(values.out ?? path.join(root, "dist"));

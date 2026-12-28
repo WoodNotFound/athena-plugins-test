@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "ai.phi.xiaomi-mimo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "engines": { "athenaPluginApi": "^1.0.0" },
   "meta": {
     "name": { "en": "Xiaomi MiMo", "zh_CN": "小米 MiMo" },

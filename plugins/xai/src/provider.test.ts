@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { PluginSettingsError } from "@phi-ai/athena-plugin-sdk/athena-plugin";
+import { PartialModelCatalogError } from "@phi-ai/athena-plugin-sdk/model-provider";
 import {
   harness,
   KEY,
@@ -10,6 +11,7 @@ import {
   eventsIn,
   type VendorRequest,
 } from "../../../test-support/harness";
+import { SPEECH_MODELS } from "./data/speech";
 import { createXaiProvider } from "./provider";
 
 const base = "https://api.grok.com/v1";
@@ -288,7 +290,7 @@ test("the vendor list is parsed with public catalogue descriptions", async () =>
   const models = await h.provider.listModels!(h.account, { asked: true });
   assert.deepEqual(
     models.map((model) => model.id),
-    body.data.map((entry: { id: string }) => entry.id),
+    [...body.data, ...SPEECH_MODELS].map(({ id }) => id),
   );
   assert.deepEqual(models[0]?.kinds, ["responses", "chat"]);
   assert.deepEqual(models[1]?.kinds, ["image"]);
@@ -364,9 +366,14 @@ function listed(body: unknown) {
 
 test("malformed vendor model list is refused", async () => {
   for (const body of [{ unexpected: [] }, {}, { data: {} }, null])
-    await assert.rejects(listed(body), /invalid_model_list/, JSON.stringify(body));
+    await assert.rejects(
+      listed(body),
+      (error: unknown) =>
+        error instanceof PartialModelCatalogError && error.models.length === SPEECH_MODELS.length,
+      JSON.stringify(body),
+    );
 });
 
-test("an empty vendor model list is empty", async () => {
-  assert.deepEqual(await listed({ data: [] }), []);
+test("an empty vendor model list leaves the models for speech", async () => {
+  assert.deepEqual(await listed({ data: [] }), SPEECH_MODELS);
 });

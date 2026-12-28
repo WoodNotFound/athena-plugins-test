@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "id": "ai.phi.elevenlabs",
+  "version": "1.0.0",
+  "engines": { "athenaPluginApi": "^1.1.0" },
+  "meta": {
+    "name": { "en": "ElevenLabs", "zh_CN": "ElevenLabs" },
+    "summary": {
+      "en": "Use ElevenLabs to hear and to speak, with your own API key.",
+      "zh_CN": "用你自己的 API 密钥，让 ElevenLabs 负责语音识别和朗读。"
+    },
+    "category": "vendor"
+  },
+  "main": "provider.js",
+  "settings": {
+    "apiKey": {
+      "type": "secret",
+      "required": true,
+      "sendTo": "https://api.elevenlabs.io",
+      "label": { "en": "API key", "zh_CN": "API 密钥" }
+    }
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "elevenlabs",
+        "name": { "en": "ElevenLabs", "zh_CN": "ElevenLabs" },
+        "supports": ["hearLive", "hearFile", "speak"],
+        "offers": ["listen", "speech"]
+      }
+    ]
+  }
+}

@@ -64,18 +64,85 @@ the same, and stops the run when it is not. Only the run of the newest commit on
 `main` goes through, and no list replaces a newer one, so an old run that is
 started again cannot free a blocked version.
 
+## Trying plugins in Athena first
+
+```bash
+pnpm local-store                            # every plugin
+pnpm local-store plugins/groq               # only these
+```
+
+It packs the plugins as they are in the checkout, signs them with a key made for this
+run, and serves them with a list of their own, only to this computer. It prints
+`PHI_PLUGIN_STORE_URL` and `PHI_PLUGIN_STORE_KEYS`: an Athena that runs from its
+sources and is started with both takes its plugins from there. The packaged Athena has
+its own two built in and does not read these.
+
+Run it again after a change. `--port` is for when 8791 is in use. Ctrl+C ends it, and
+nothing stays behind. It reads no release and writes nothing into the repository.
+
+## The packages for others
+
+Here the plugins use the sources of `sdk/`, `shared/` and `tools/`. Others use them as
+packages, which are releases of this repository and not on npm:
+
+| Package                        | What it is for                                                                                                                      | Release             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `@phi-ai/athena-plugin-sdk`    | The interface between Athena and a plugin: Athena and every plugin use it                                                           | `sdk-v<version>`    |
+| `@phi-ai/athena-plugin-shared` | The code in `shared/`, for plugins in another repository. Every file is an entry, such as `/ai-sdk/provider`                        | `shared-v<version>` |
+| `@phi-ai/athena-plugin-tools`  | The command `athena-plugin`, which checks, packs, signs and publishes the plugins of any repository. It has its own copy of the SDK | `tools-v<version>`  |
+
+A `package.json` names the address of the `.tgz` in the release, and the lockfile keeps
+its checksum. TypeScript finds the types only with `"moduleResolution": "bundler"`.
+
+`pnpm build:packages` makes all three in `packages/`, or only those it is given:
+`pnpm build:packages sdk`. The tests install them in an empty folder and pack plugins
+there.
+
+To release one, raise the version in its `package.json`, merge, and start
+[`packages.yml`](../.github/workflows/packages.yml) on `main` for it:
+
+1. **Test** runs all tests. Nothing it makes is used.
+2. **Build** makes the package. It may write nothing.
+3. **Release** makes the tag on the commit the run is for, then the release with the
+   package. It installs nothing.
+
+A tag that is there already ends the run, so the workflow never replaces a release.
+Somebody who may write to the repository still can, by hand; do not, and raise the
+version instead. When the run stops between the tag and the release, delete the tag and
+start it again.
+
+No plugin of this repository contains the version of a package, so raising it changes
+none. A change of the code in `sdk/` or `shared/` still does, as below.
+
 ## Versions
 
 - A change of a plugin needs a higher version, also when only `shared/` or `sdk/`
   changed. The check names the plugins.
-- An update inside a major version is installed without asking. So a field or
-  provider that is gone, a field of another type, another address for a key, and a
-  new required field need a new major version. So do a tool that is gone or newly
-  changes things, a new host of an IM channel, and a key the plugin is newly given
-  itself. Data the plugin saved itself in
-  another form does too; no check sees that.
-- `sdk/` has its own version, `PLUGIN_API_VERSION`. What only adds raises the
-  minor version; what breaks a plugin raises the major one.
+- An update inside a major version is installed without asking. So these need a new
+  major version, and the check finds them:
+  - **Fields**: one that is gone, has another type or is newly required; another
+    address for a key; another `default` of a `url`; an option of a `select` that is
+    gone or has another address; a `number` that takes fewer numbers; a
+    `modelChoice` that needs more of a model.
+  - **Providers**: one that is gone, no longer has one of its abilities, or starts
+    or stops having connections.
+  - **Tools**: one that is gone, a new or old one that now changes things, one that
+    may now be used in investigations, or an input that is newly required.
+  - **Others**: a new host of an IM channel, a data source that now watches the
+    accounts, and a key the plugin is newly given itself.
+- Data the plugin saved itself in another form needs one too; no check sees that.
+- The kind of a plugin, and the service or IM channel it is for, never change. No
+  version may do that: it is another plugin.
+- `sdk/` has two versions, for two things:
+  - `PLUGIN_API_VERSION` in `sdk/src/athena-plugin.ts` is the version of the
+    interface. Athena has one, and `engines.athenaPluginApi` of a plugin says which
+    ones it works with. What only adds to the interface raises the minor version;
+    what breaks a plugin raises the major one. A mere fix does not raise it.
+  - `version` in `sdk/package.json` is the version of the package, and every release
+    of it needs a higher one. A mere fix raises only this one, by its last number. A
+    new version of the interface raises it too, by its minor or major number.
+- No code compares the two, and they need not be equal. The range for the SDK in the
+  `peerDependencies` of `shared/package.json` must take the version of the package.
 
 ## Blocking a version
 
@@ -91,7 +158,26 @@ Add it to `blocked.json` and merge:
 ]
 ```
 
-Athena stops these versions as soon as it has the new list, and installs a fixed
+A version that has no release here is taken for a typing error: `pnpm check` and the
+release stop. The exception is a version somebody signed with a stolen key. It is
+only on people's computers, or its release was deleted, and still has to be
+blocked. Give it an entry of its own with `"unpublished": true`:
+
+```json
+{
+  "id": "ai.phi.example",
+  "versions": ["1.0.7"],
+  "reason": { "en": "It was not made by us.", "zh_CN": "这个版本不是我们发布的。" },
+  "unpublished": true
+}
+```
+
+It concerns every version of its entry, and none of them is looked for any more, so
+do not use it for a version that was released. It only changes this check: the
+versions are in the list like any other blocked ones, and the list does not say
+that they were unpublished.
+
+Athena stops the blocked versions as soon as it has the new list, and installs a fixed
 one if there is one. A blocked version is never published again: raise the version.
 
 ## The keys
