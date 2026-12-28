@@ -248,8 +248,9 @@ offered:
 | Embeddings                    | `embeddings`, and `embeddingDimensions` is `1024` or not known |
 | Pictures                      | `image` or `images`                                            |
 | Dictation, calls              | `hearLive`, with `partials: true` in `capabilities.speech`     |
-| Walkie-talkie, voice messages | `hearFile`                                                     |
-| Reading aloud                 | `speak`                                                        |
+| Walkie-talkie, voice messages | `hearFile`, or else `transcribe`                               |
+| Reading aloud                 | `speak`, or else `speech`                                      |
+| Voices of calls and podcasts  | `speak`                                                        |
 | Decisions                     | `decisions`                                                    |
 
 - **Leave out what you do not know.** `false` takes a model away from a place.
@@ -307,6 +308,11 @@ A plugin with an ability but not its method, or the other way round, does not
 start. The types and what each call means are in `sdk/src/speech.ts`. Athena finds
 where a sentence ends, interrupts, cuts texts up, tries again and plays; a plugin
 does one piece of work at a time.
+
+Two kinds of request do a part of this. Without `hearFile`, Athena uses `transcribe`
+for walkie-talkie and voice messages; without `speak`, it uses `speech` for reading
+aloud. They serve nothing else: dictation and calls need `hearLive`, and the voices
+of calls and podcasts need `speak`.
 
 What a model can do goes into its `capabilities.speech`, and its `kinds` name the
 abilities. Leave out what you do not know:

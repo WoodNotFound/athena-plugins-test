@@ -153,17 +153,18 @@ api.fetch("https://api.example.com/v1/models", {
 
 `listModels` 限 10 秒。模型出现在哪里由 `kinds` 和 `capabilities` 决定：
 
-| 位置           | 需要                                                         |
-| -------------- | ------------------------------------------------------------ |
-| 对话、记忆     | `responses`，且 `tools` 不是 `false`                         |
-| 视觉           | `responses`，且 `vision` 不是 `false`                        |
-| 安全检查       | `chat`                                                       |
-| 向量           | `embeddings`，且 `embeddingDimensions` 是 `1024` 或不知道    |
-| 图片           | `image` 或 `images`                                          |
-| 听写、通话     | `hearLive`，且 `capabilities.speech` 里写了 `partials: true` |
-| 对讲、语音消息 | `hearFile`                                                   |
-| 朗读           | `speak`                                                      |
-| 决策           | `decisions`                                                  |
+| 位置             | 需要                                                         |
+| ---------------- | ------------------------------------------------------------ |
+| 对话、记忆       | `responses`，且 `tools` 不是 `false`                         |
+| 视觉             | `responses`，且 `vision` 不是 `false`                        |
+| 安全检查         | `chat`                                                       |
+| 向量             | `embeddings`，且 `embeddingDimensions` 是 `1024` 或不知道    |
+| 图片             | `image` 或 `images`                                          |
+| 听写、通话       | `hearLive`，且 `capabilities.speech` 里写了 `partials: true` |
+| 对讲、语音消息   | `hearFile`，没有时用 `transcribe`                            |
+| 朗读             | `speak`，没有时用 `speech`                                   |
+| 通话和播客的声音 | `speak`                                                      |
+| 决策             | `decisions`                                                  |
 
 - **不知道就不写。** 写 `false` 会让模型从那个位置消失。
 - 每个模型都写 `kinds`。只能做向量的模型不能写 `responses`。
@@ -204,6 +205,8 @@ validateSettings: ({ fetch }, account) =>
 | `speak`    | 逐字读出文字，还需要 `voices` | 朗读、通话、播客     |
 
 写了能力却没有对应的方法，或者有方法却没写能力，插件都启动不了。类型和每个调用的含义见 `sdk/src/speech.ts`。断句、打断、切分文字、重试和播放都由 Athena 负责，插件一次只做一件事。
+
+有两种请求能代替其中一部分：没有 `hearFile` 时，对讲和语音消息会用 `transcribe`；没有 `speak` 时，朗读会用 `speech`。它们不能用在别处：听写和通话一定要有 `hearLive`，通话和播客的声音一定要有 `speak`。
 
 模型能做什么写在 `capabilities.speech` 里，`kinds` 里写能力的名字。不知道的就不写：
 
