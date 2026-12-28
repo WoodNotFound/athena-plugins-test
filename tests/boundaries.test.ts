@@ -7,6 +7,8 @@ import ts from "typescript";
 import { PLUGIN_CODE, readCode, root } from "../test-support/code";
 
 // What the code of a plugin may import and reach, and what no file here names.
+// This is there for what somebody writes by habit: who wants to get around it
+// can, so a reviewer reads the code of the community besides.
 
 /** Every module a file names in an import or export, of types too. */
 function importsOf(source: ts.SourceFile): string[] {
@@ -61,14 +63,24 @@ const imBots = (): string[] =>
     )
     .map((file) => path.dirname(file).split(path.sep).join("/"));
 
-/** Whether a file may import this. */
+/** Whether a file has an extension; one without is JavaScript to the bundler. */
+const hasExtension = (file: string): boolean => path.posix.extname(file) !== "";
+
+/** Whether a file may import this, with all `files` there are. */
 function mayImport(
   file: string,
   specifier: string,
-  { isTest, isBot }: { isTest: boolean; isBot: boolean },
+  { files, isTest, isBot }: { files: ReadonlyMap<string, string>; isTest: boolean; isBot: boolean },
 ): boolean {
   const folder = folderOf(file);
   const target = path.posix.join(path.posix.dirname(file), specifier);
+  // The bundler takes these too, and nothing here looks into them.
+  if (
+    specifier.startsWith(".") &&
+    (/(?:^|\/)(?:\.|node_modules(?:\/|$))/.test(target) ||
+      (files.has(target) && !hasExtension(target)))
+  )
+    return false;
   if (folder === "sdk/src") {
     // The SDK stands alone: a plugin built with it brings nothing else along,
     // but for the Markdown parser every IM bot needs, which only a plugin that
@@ -94,18 +106,33 @@ function mayImport(
   return target.startsWith(`${folder}/`) || target.startsWith("shared/");
 }
 
+const isDeclared = (node: ts.Node): boolean =>
+  ts.canHaveModifiers(node) &&
+  Boolean(ts.getModifiers(node)?.some(({ kind }) => kind === ts.SyntaxKind.DeclareKeyword));
+
 /**
- * Whether a node is only a type, and nothing of it runs. What a class extends
- * runs, and so does `name<Type>`, though the parser has one kind of node for these
- * and for what a class implements and an interface extends.
+ * Whether a node only tells the compiler something, and nothing of it runs. What
+ * a class extends runs, and so does `name<Type>`, though the parser has one kind
+ * of node for these and for what a class implements.
  */
 function isOnlyType(node: ts.Node): boolean {
+  if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || isDeclared(node))
+    return true;
   if (!ts.isExpressionWithTypeArguments(node)) return ts.isTypeNode(node);
   const { parent } = node;
-  return (
-    ts.isHeritageClause(parent) &&
-    (parent.token === ts.SyntaxKind.ImplementsKeyword || ts.isInterfaceDeclaration(parent.parent))
-  );
+  return ts.isHeritageClause(parent) && parent.token === ts.SyntaxKind.ImplementsKeyword;
+}
+
+/**
+ * Whether a declaration makes a name of this file's own. One that only says that
+ * a name exists does not, nor does one in another file: that one is seen here if
+ * it is global or its file is no module, and is not there in the bundle.
+ */
+function isLocal(declaration: ts.Declaration, source: ts.SourceFile): boolean {
+  if (declaration.getSourceFile() !== source || source.isDeclarationFile) return false;
+  for (let node: ts.Node = declaration; !ts.isSourceFile(node); node = node.parent)
+    if (isOnlyType(node)) return false;
+  return true;
 }
 
 const NETWORK_GLOBALS = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource"];
@@ -113,7 +140,8 @@ const GLOBAL_OBJECTS = ["globalThis", "global", "window", "self"];
 
 /**
  * What the given files (path from the root -> text) import or reach that they
- * may not, as `<file> -> <what>`. A plugin sends every request through
+ * may not, as `<file> -> <what>`. Shipped code also says by name what it loads,
+ * so that the name can be checked. A plugin sends every request through
  * `api.fetch`, where Athena adds the key and checks the address, so a global that
  * opens a connection is refused. A local or a parameter named `fetch` is not that
  * global, nor is `typeof fetch`: the checker says which name is which, and needs
@@ -127,7 +155,8 @@ function violations(files: ReadonlyMap<string, string>, bots: readonly string[])
     target: ts.ScriptTarget.Latest,
     types: [],
   };
-  const program = ts.createProgram([...files.keys()], options, {
+  const code = [...files.keys()].filter(hasExtension);
+  const program = ts.createProgram(code, options, {
     ...ts.createCompilerHost(options),
     getCurrentDirectory: () => "",
     fileExists: (file) => files.has(file),
@@ -140,31 +169,47 @@ function violations(files: ReadonlyMap<string, string>, bots: readonly string[])
     const symbol = ts.isShorthandPropertyAssignment(node.parent)
       ? checker.getShorthandAssignmentValueSymbol(node.parent)
       : checker.getSymbolAtLocation(node);
-    return !symbol?.declarations?.length;
+    return !symbol?.declarations?.some((each) => isLocal(each, node.getSourceFile()));
   };
   const found: string[] = [];
-  for (const file of files.keys()) {
+  for (const file of code) {
     const source = program.getSourceFile(file)!;
     const folder = folderOf(file);
     const isBot = folder !== undefined && bots.includes(folder);
     // A bot has a stand-in of its platform in `src/test-support.ts`.
     const isTest = file.endsWith(".test.ts") || (isBot && file === `${folder}/src/test-support.ts`);
     for (const specifier of importsOf(source)) {
-      if (!mayImport(file, specifier, { isTest, isBot })) found.push(`${file} -> ${specifier}`);
+      if (!mayImport(file, specifier, { files, isTest, isBot }))
+        found.push(`${file} -> ${specifier}`);
     }
-    if (isTest || isBot) continue;
+    if (isTest) continue;
     const visit = (node: ts.Node): void => {
       if (isOnlyType(node)) return;
-      if (ts.isIdentifier(node)) {
+      if (
+        ts.isCallExpression(node) &&
+        (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+          (ts.isIdentifier(node.expression) && node.expression.text === "require")) &&
+        !(node.arguments[0] && ts.isStringLiteralLike(node.arguments[0]))
+      )
+        found.push(`${file} -> an import that does not say of what`);
+      if (
+        (ts.isIdentifier(node) || ts.isStringLiteralLike(node)) &&
+        node.text === "getBuiltinModule"
+      )
+        found.push(`${file} -> getBuiltinModule`);
+      if (ts.isIdentifier(node) && !isBot) {
         const { parent } = node;
         const isMemberName =
           (ts.isPropertyAccessExpression(parent) && parent.name === node) ||
-          (ts.isBindingElement(parent) && parent.propertyName === node);
+          (ts.isBindingElement(parent) && parent.propertyName === node) ||
+          (ts.isImportSpecifier(parent) && parent.propertyName === node) ||
+          // Without `from`, an export names something of this file or a global.
+          (ts.isExportSpecifier(parent) && parent.parent.parent.moduleSpecifier !== undefined);
         // The global object is fine only to read some other name from.
         const readsOther =
           ts.isPropertyAccessExpression(parent) &&
           parent.expression === node &&
-          !NETWORK_GLOBALS.includes(parent.name.text);
+          ![...NETWORK_GLOBALS, ...GLOBAL_OBJECTS].includes(parent.name.text);
         if (
           !isMemberName &&
           (NETWORK_GLOBALS.includes(node.text) ||
@@ -212,6 +257,16 @@ test("what a plugin, a bot, the SDK and their tests need is allowed", () => {
     export const renamed = ({ fetch: send }: Options) => send;
     export const passed = (send: Options) => createThing({ fetch: send.fetch });
     export const id = globalThis.crypto.randomUUID();
+    import { fetch as get } from "./get";
+    export { fetch as got } from "./get";
+    export { fetch } from "./get";
+    export { get as again };
+    const made = { fetch: () => get(), WebSocket: class { fetch() {} } };
+    export const asked = [made.fetch(), new made.WebSocket().fetch()];
+    export const later = import("./get");
+    export function ask(api: AthenaPluginApi) { const fetch = api.fetch; return fetch("https://a.example"); }
+    declare global { interface Window { fetch: typeof fetch } }
+    export declare class Remote extends WebSocket { fetch(): void }
   `;
   const bot = (shared: string) => `
     import WebSocket from "ws";
@@ -221,7 +276,13 @@ test("what a plugin, a bot, the SDK and their tests need is allowed", () => {
   `;
   const files = {
     "plugins/one/src/index.ts": plugin,
+    "plugins/one/src/local.ts": `
+      import { fetch } from "./get";
+      class WebSocket {}
+      export { fetch as get };
+      export const a = [fetch(), new WebSocket()];`,
     "plugins/one/src/index.test.ts": `${plugin}
+      export const named = (name: string) => import(name);
       import { readFileSync } from "node:fs";
       import { harness } from "../../../test-support/harness";
       globalThis.fetch = () => { throw new Error("unexpected request"); };`,
@@ -415,6 +476,81 @@ const refused: Record<string, [file: string, code: string, what: string]> = {
     "export const a = fetch<string>;",
     "the global fetch",
   ],
+  "a plugin that declares fetch and calls it": [
+    "plugins/one/src/a.ts",
+    'declare const fetch: any; export const a = fetch("https://a.example");',
+    "the global fetch",
+  ],
+  "a plugin that declares fetch as a function": [
+    "plugins/one/src/a.ts",
+    'declare function fetch(url: string): any; export const a = fetch("https://a.example");',
+    "the global fetch",
+  ],
+  "a plugin that declares WebSocket as a class": [
+    "plugins/one/src/a.ts",
+    'declare class WebSocket { constructor(url: string) } export const a = new WebSocket("wss://a.example");',
+    "the global WebSocket",
+  ],
+  "a plugin that declares WebSocket as an interface and a name": [
+    "plugins/one/src/a.ts",
+    'interface WebSocket {} declare const WebSocket: any; export const a = new WebSocket("wss://a.example");',
+    "the global WebSocket",
+  ],
+  "a plugin that declares fetch for all files": [
+    "plugins/one/src/a.ts",
+    'declare global { var fetch: any } export const a = fetch("https://a.example");',
+    "the global fetch",
+  ],
+  "a plugin that declares the global object": [
+    "plugins/one/src/a.ts",
+    "declare const globalThis: any; export const a = globalThis.fetch;",
+    "the global globalThis",
+  ],
+  "a plugin that reads the global object from itself": [
+    "plugins/one/src/a.ts",
+    "export const a = globalThis.globalThis.fetch;",
+    "the global globalThis",
+  ],
+  "a plugin that reads self from the global object": [
+    "plugins/one/src/a.ts",
+    "export const a = globalThis.self.fetch;",
+    "the global globalThis",
+  ],
+  "a plugin that exports the global fetch": [
+    "plugins/one/src/a.ts",
+    "export { fetch as a };",
+    "the global fetch",
+  ],
+  "a plugin that imports a hidden file": [
+    "plugins/one/src/a.ts",
+    'import { a } from "./.hidden/net";',
+    "./.hidden/net",
+  ],
+  "a plugin that imports a package it brings along": [
+    "plugins/one/src/a.ts",
+    'import { a } from "./node_modules/net/index.js";',
+    "./node_modules/net/index.js",
+  ],
+  "a plugin that imports a computed name": [
+    "plugins/one/src/a.ts",
+    "export const a = (name: string) => import(name);",
+    "an import that does not say of what",
+  ],
+  "a bot that requires a computed name": [
+    "plugins/one-bot/src/a.cjs",
+    "exports.a = (name) => require(`node:${name}`);",
+    "an import that does not say of what",
+  ],
+  "a plugin that takes a module of Node from the process": [
+    "plugins/one/src/a.ts",
+    'export const a = process.getBuiltinModule("node:https");',
+    "getBuiltinModule",
+  ],
+  "a bot that takes getBuiltinModule out of the process": [
+    "plugins/one-bot/src/a.ts",
+    "export const { getBuiltinModule: a } = process;",
+    "getBuiltinModule",
+  ],
   "shared code that calls the global fetch, even for bots": [
     "shared/im/a.ts",
     'export const a = () => fetch("https://a.example");',
@@ -446,6 +582,41 @@ for (const [what, [file, code, found]] of Object.entries(refused))
   test(`${what} is found`, () => {
     assert.deepEqual(violations(new Map([[file, code]]), bots), [`${file} -> ${found}`]);
   });
+
+test("a global that another file declares is still found", () => {
+  const call = 'export const a = fetch("https://a.example"); export const b = new WebSocket("");';
+  for (const [file, code] of [
+    [
+      "community/me/two/src/env.d.ts",
+      "declare function fetch(url: string): any; declare var WebSocket: any;",
+    ],
+    [
+      "community/me/two/src/env.d.ts",
+      "export {}; declare global { var fetch: any; var WebSocket: any }",
+    ],
+    ["community/me/two/src/a.js", "var fetch = 1; var WebSocket = 2;"],
+    ["community/me/two/src/a.test.ts", "const fetch = 1; const WebSocket = 2;"],
+  ] as const)
+    assert.deepEqual(
+      violations(
+        new Map([
+          ["plugins/one/src/a.ts", call],
+          [file, code],
+        ]),
+        bots,
+      ),
+      ["plugins/one/src/a.ts -> the global fetch", "plugins/one/src/a.ts -> the global WebSocket"],
+      code,
+    );
+});
+
+test("a plugin that imports a file without an extension is found", () => {
+  const files = new Map([
+    ["plugins/one/src/a.ts", 'import { a } from "./net";'],
+    ["plugins/one/src/net", 'export const a = fetch("https://a.example");'],
+  ]);
+  assert.deepEqual(violations(files, bots), ["plugins/one/src/a.ts -> ./net"]);
+});
 
 /** The packages of our scope that anybody can have. */
 const PUBLIC_PACKAGES = ["athena-plugin-sdk", "athena-plugin-shared", "athena-plugin-tools"];
