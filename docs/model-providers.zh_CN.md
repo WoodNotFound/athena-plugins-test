@@ -79,7 +79,7 @@ pnpm package community/<作者>/<名字>
 "apiKey": { "type": "secret", "required": true, "sendTo": "site" }
 ```
 
-换站点要换 Key：Key 是必填时，只换站点不填 Key 会被拒绝；不是必填时，旧 Key 会被去掉。代码里用 `await account.settings.get()` 读用户的选择，也可以让 Athena 自己找到地址，见[发请求](#发请求)。
+表单打开时选中已保存的 Key 所属的站点；还没有 Key 时，选中第一个选项。换站点要换 Key：Key 是必填时，只换站点不填 Key 会被拒绝；不是必填时，旧 Key 会被去掉。代码里用 `await account.settings.get()` 读用户的选择，也可以让 Athena 自己找到地址，见[发请求](#发请求)。
 
 `url` 的 `default` 会像用户填的地址一样保存。它必须是 `https` 地址，或者 `localhost`、内网 IP 的 `http` 地址，否则插件装不上。
 
@@ -99,7 +99,7 @@ pnpm package community/<作者>/<名字>
 - 只能读这个插件自己的字段，读不到别的插件的 Key。
 - 要在保存之前检查这样的 Key，用 `validateSettings` 和 `validateInstance` 收到的 `secret`：`await secret("secretKey")`。
 - 安装前会告诉用户；已发布的插件开始要 Key 时，必须升主版本。
-- 用户可能换了 Key，所以每次用都重新读。不要写进日志、不要返回、不要保存。
+- 用户可能换了 Key，所以每次用都重新读。不要写进日志、不要返回、不要保存。Athena 会从插件的日志、错误、回答和保存的内容里去掉交给它的 Key，但这只是防止失误。
 
 ## 代码
 
@@ -143,7 +143,7 @@ api.fetch("https://api.example.com/v1/models", {
 });
 ```
 
-- 写死的地址必须是公网 `https`。用户填的地址写成 `api.fetch({ account, field: "baseUrl", path: "/v1/models" }, …)`，只有这样才能访问 `http` 和内网，而且 `http` 只能用于内网。
+- 写死的地址必须是公网 `https`。用户填的地址写成 `api.fetch({ account, field: "baseUrl", path: "/v1/models" }, …)`，只有这样才能访问 `http` 和内网，而且 `http` 只能用于内网。这样的地址如果后来通到了另一种网络（从公网变成内网，或者反过来），请求会被拒绝，错误是 `address_class_changed`。
 - `field` 也可以写 Key 的字段：`api.fetch({ account, field: "apiKey", path }, …)` 会发往它的 `sendTo` 对应的地址，代码不用管用户选了哪个站点。`path` 从这个地址开始，不能通到别的地址。
 - 不跟随重定向。
 - `secret` 里写 `optional: true`，没有 Key 时也能发。
@@ -153,21 +153,24 @@ api.fetch("https://api.example.com/v1/models", {
 
 `listModels` 限 10 秒。模型出现在哪里由 `kinds` 和 `capabilities` 决定：
 
-| 位置             | 需要                                                         |
-| ---------------- | ------------------------------------------------------------ |
-| 对话、记忆       | `responses`，且 `tools` 不是 `false`                         |
-| 视觉             | `responses`，且 `vision` 不是 `false`                        |
-| 安全检查         | `chat`                                                       |
-| 向量             | `embeddings`，且 `embeddingDimensions` 是 `1024` 或不知道    |
-| 图片             | `image` 或 `images`                                          |
-| 听写、通话       | `hearLive`，且 `capabilities.speech` 里写了 `partials: true` |
-| 对讲、语音消息   | `hearFile`，没有时用 `transcribe`                            |
-| 朗读             | `speak`，没有时用 `speech`                                   |
-| 通话和播客的声音 | `speak`                                                      |
-| 决策             | `decisions`                                                  |
+| 位置                 | 需要                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| 对话、记忆           | `responses`，且 `tools` 不是 `false`                                                          |
+| 视觉                 | `responses`，且 `vision` 不是 `false`                                                         |
+| 安全检查             | `chat`                                                                                        |
+| 向量                 | `embeddings`，且 `embeddingDimensions` 是 `1024` 或不知道                                     |
+| 图片                 | `image` 或 `images`                                                                           |
+| 语音输入、通话里的听 | `hearLive`，且写了 `partials: true`                                                           |
+| 对讲、语音消息       | `hearFile` 或 `transcribe`                                                                    |
+| 把播客转成文字       | `hearFile`，且 `speakersUpToSeconds` 至少是 `7200`；写了 `maxSeconds` 时，它也不能小于 `7200` |
+| 朗读                 | `speak` 或 `speech`                                                                           |
+| 通话的声音           | `speak`，且写了 `streams: true`                                                               |
+| 播客的声音           | `speak`，且写了 `direction: true`                                                             |
+| 决策                 | `decisions`                                                                                   |
 
 - **不知道就不写。** 写 `false` 会让模型从那个位置消失。
-- 每个模型都写 `kinds`。只能做向量的模型不能写 `responses`。
+- **语音是例外。** 表里语音的要求写在 `capabilities.speech` 里，其中 `partials`、`speakersUpToSeconds`、`streams` 和 `direction` 必须写明，不写，模型就不会出现在那个位置。见[听和说](#听和说)。
+- 每个模型都写 `kinds`。没写的模型用户可以选，但 Athena 不会自己选它。只能做向量的模型不能写 `responses`。
 - 厂商列表里没说的，用 `describeModels`（`shared/vendor-models.ts`）从 models.dev 和 OpenRouter 补。问厂商之前先调用 `publicCatalogs(api).warm(options?.asked)`，它抛出的 `PartialModelCatalogError` 不要拦。
 - 代码里不写模型名。必须写下来的放在 `src/data/`，并注明原因。
 
@@ -184,6 +187,8 @@ validateSettings: ({ fetch }, account) =>
 - **先确认乱写的 Key 会被拒绝。** 有些厂商的模型列表谁都能读。
 - 用户会看到 `key_rejected`、`address_unreachable`、`vendor_unavailable` 或 `vendor_refused` 对应的说明，以及厂商的原话。Athena 会去掉里面的 Key，并截短。
 - 401 和 403 表示 Key 不对，2xx 和 429 表示 Key 可用。厂商的回答不是这样时，给 `checkKey` 传 `rejects` 或 `accepts`：`checkKey(send, { rejects: (status, body) => … })`。
+- 插件有自己的页面（声明里的 `ui`）时，Key 和其他必填字段要放在同一次 `settings.set` 里。只保存其中一部分会被拒绝，错误是 `required_field_missing`。
+- 插件自己调用的 `account.settings.set` 不经过这项检查。
 
 ### 回答
 
@@ -200,15 +205,15 @@ validateSettings: ({ fetch }, account) =>
 
 | 能力       | 做什么                        | Athena 用在哪        |
 | ---------- | ----------------------------- | -------------------- |
-| `hearLive` | 边说边转成文字                | 听写和通话           |
+| `hearLive` | 边说边转成文字                | 语音输入和通话       |
 | `hearFile` | 把整段录音转成文字            | 对讲、语音消息、播客 |
 | `speak`    | 逐字读出文字，还需要 `voices` | 朗读、通话、播客     |
 
 写了能力却没有对应的方法，或者有方法却没写能力，插件都启动不了。类型和每个调用的含义见 `sdk/src/speech.ts`。断句、打断、切分文字、重试和播放都由 Athena 负责，插件一次只做一件事。
 
-有两种请求能代替其中一部分：没有 `hearFile` 时，对讲和语音消息会用 `transcribe`；没有 `speak` 时，朗读会用 `speech`。它们不能用在别处：听写和通话一定要有 `hearLive`，通话和播客的声音一定要有 `speak`。
+有两种请求能代替其中一部分：没有 `hearFile` 时，对讲和语音消息会用 `transcribe`；没有 `speak` 时，朗读会用 `speech`。它们不能用在别处。
 
-模型能做什么写在 `capabilities.speech` 里，`kinds` 里写能力的名字。不知道的就不写：
+模型能做什么写在 `capabilities.speech` 里，`kinds` 里写能力的名字。每种用途要求什么，见[模型列表](#模型列表)里的表：
 
 ```ts
 {
@@ -218,7 +223,12 @@ validateSettings: ({ fetch }, account) =>
 }
 ```
 
-- **`hearLive`** 一次收到一段话，最长 20 秒，格式是 PCM16、单声道、16 kHz。`audio` 结束就是在要最终的文字。每个 `partial` 都是这段话到目前为止的全部文字，`final` 只在最后出现一次。只有写了 `partials: true` 的模型才会用于听写和通话。厂商只收整段录音时，不写 `hearLive`，改写 `hearFile`。
+- 模型做得到时，`partials`、`speakersUpToSeconds`、`streams` 和 `direction` 一定要写。不写就当作做不到，需要它的用途里不会出现这个模型。
+- `maxSeconds` 和 `languages` 不知道可以不写。写了 `languages`，里面又没有用户的语言，这个模型就不会提供给他。`transcribe` 和 `speech` 不做这项检查。
+
+各个方法：
+
+- **`hearLive`** 一次收到一段话，最长 20 秒，格式是 PCM16、单声道、16 kHz。`audio` 结束就是在要最终的文字。每个 `partial` 都是这段话到目前为止的全部文字，`final` 只在最后出现一次。厂商只收整段录音时，不写 `hearLive`，改写 `hearFile`。
 - **`hearFile`** 用 `file.read()` 读录音，每次调用都从头开始。录音本来就在磁盘上时才有 `file.path`，不要依赖它，也不要把声音写成文件。只有用 `speakersUpToSeconds` 说明能分辨说话人的模型，才会被要求 `speakers`。
 - **`speak`** 返回 PCM16、单声道、24 kHz 的声音。`voice` 是 `voices` 里某个声音的 id；不认识的要报错，不要换成别的。`speed` 只会在模型写明的范围内。`direction` 用平常的话说明怎么读，由插件转成厂商看得懂的写法。
 - `languages` 把最可能的排在前面，`words` 把最重要的排在前面，能用多少用多少。

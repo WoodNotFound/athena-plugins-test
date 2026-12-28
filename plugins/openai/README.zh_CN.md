@@ -1,5 +1,7 @@
 用你自己的 OpenAI API Key，在 Athena 里使用 OpenAI 的模型。
 
+**2.0.0 版**不再朗读回复，因为 OpenAI 即将停用相关模型；需要朗读时，请选其他插件的模型。这一版新增了语音识别，可以用于语音输入、对讲和通话。
+
 ### 开始使用
 
 1. 登录 OpenAI Platform，充值额度，然后[创建 API Key](https://platform.openai.com/api-keys)。

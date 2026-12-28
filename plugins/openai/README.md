@@ -1,5 +1,7 @@
 Use OpenAI's models in Athena with your own OpenAI API key.
 
+**Version 2.0.0** no longer reads replies aloud: OpenAI is ending the models that did. For that, choose a model of another plugin. New is that OpenAI can put what you say into words, for dictation, walkie-talkie and calls.
+
 ### Getting started
 
 1. Sign in to the OpenAI Platform, add credits, and [create an API key](https://platform.openai.com/api-keys).

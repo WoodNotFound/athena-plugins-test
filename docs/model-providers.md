@@ -91,7 +91,8 @@ English is shown for one that is missing.
 "apiKey": { "type": "secret", "required": true, "sendTo": "site" }
 ```
 
-Another site needs its own key: a save for one without a key is refused when the
+The form starts at the site of the stored key, or at the first option when there is
+none. Another site needs its own key: a save for one without a key is refused when the
 key is required, and otherwise takes the old key away. The code reads the choice
 with `await account.settings.get()`, or lets Athena find the address: see
 [Requests](#requests).
@@ -127,7 +128,8 @@ give the `instanceId` too. This needs `engines.athenaPluginApi` `^1.1.0`.
 - A person is told before the install, and a published plugin that begins to ask
   for a key needs a new major version.
 - Ask for the key each time, as the person may have changed it. Never log, return
-  or keep it.
+  or keep it. Athena takes a key it handed out from the plugin's log lines, errors,
+  answers and what it saves, but that is only there for mistakes.
 
 ## The code
 
@@ -224,7 +226,9 @@ api.fetch("https://api.example.com/v1/models", {
 
 - A fixed address must be a public `https` one. One the person typed is reached
   with `api.fetch({ account, field: "baseUrl", path: "/v1/models" }, …)`; only there
-  are `http` and private addresses allowed, `http` only for a private one.
+  are `http` and private addresses allowed, `http` only for a private one. When such
+  an address begins to lead to another kind of network, a private one instead of a
+  public one or the other way round, it is refused with `address_class_changed`.
 - `field` may also be the key: `api.fetch({ account, field: "apiKey", path }, …)` asks
   the address its `sendTo` leads to, so the code need not know which site was
   chosen. `path` starts at that address and cannot lead to another.
@@ -240,21 +244,28 @@ api.fetch("https://api.example.com/v1/models", {
 `listModels` has ten seconds. `kinds` and `capabilities` decide where a model is
 offered:
 
-| Where                         | What it needs                                                  |
-| ----------------------------- | -------------------------------------------------------------- |
-| Conversation, Memory          | `responses`, and `tools` is not `false`                        |
-| Vision                        | `responses`, and `vision` is not `false`                       |
-| Safety check                  | `chat`                                                         |
-| Embeddings                    | `embeddings`, and `embeddingDimensions` is `1024` or not known |
-| Pictures                      | `image` or `images`                                            |
-| Dictation, calls              | `hearLive`, with `partials: true` in `capabilities.speech`     |
-| Walkie-talkie, voice messages | `hearFile`, or else `transcribe`                               |
-| Reading aloud                 | `speak`, or else `speech`                                      |
-| Voices of calls and podcasts  | `speak`                                                        |
-| Decisions                     | `decisions`                                                    |
+| Where                           | What it needs                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Conversation, Memory            | `responses`, and `tools` is not `false`                                                                      |
+| Vision                          | `responses`, and `vision` is not `false`                                                                     |
+| Safety check                    | `chat`                                                                                                       |
+| Embeddings                      | `embeddings`, and `embeddingDimensions` is `1024` or not known                                               |
+| Pictures                        | `image` or `images`                                                                                          |
+| Dictation, and hearing in calls | `hearLive`, with `partials: true`                                                                            |
+| Walkie-talkie, voice messages   | `hearFile` or `transcribe`                                                                                   |
+| Putting podcasts into words     | `hearFile`, with `speakersUpToSeconds` of at least `7200`, and `maxSeconds` not below `7200` if it is stated |
+| Reading aloud                   | `speak` or `speech`                                                                                          |
+| Voices of calls                 | `speak`, with `streams: true`                                                                                |
+| Voices of podcasts              | `speak`, with `direction: true`                                                                              |
+| Decisions                       | `decisions`                                                                                                  |
 
 - **Leave out what you do not know.** `false` takes a model away from a place.
-- Give every model `kinds`. One that only makes vectors must not have `responses`.
+- **Speech is the exception.** What is in the table for it stands in
+  `capabilities.speech`, and `partials`, `speakersUpToSeconds`, `streams` and
+  `direction` must be stated: without them the model is not offered there. See
+  [Hearing and speaking](#hearing-and-speaking).
+- Give every model `kinds`. A person can choose one without them, but Athena never
+  picks it by itself. One that only makes vectors must not have `responses`.
 - `describeModels` (`shared/vendor-models.ts`) fills in what the vendor's list
   leaves out, from models.dev and OpenRouter. Call
   `publicCatalogs(api).warm(options?.asked)` before you ask the vendor, and let its
@@ -283,6 +294,10 @@ validateSettings: ({ fetch }, account) =>
 - 401 and 403 mean a wrong key; any 2xx and 429 mean a good one. For a vendor that
   answers in another way, `checkKey` takes `rejects` and `accepts`:
   `checkKey(send, { rejects: (status, body) => … })`.
+- A plugin with a page of its own (`ui` in the manifest) puts the key and all other
+  required fields into one `settings.set`. A save with only a part of them is refused
+  with `required_field_missing`.
+- `account.settings.set`, which the plugin calls itself, is not checked.
 
 ### Answers
 
@@ -311,11 +326,10 @@ does one piece of work at a time.
 
 Two kinds of request do a part of this. Without `hearFile`, Athena uses `transcribe`
 for walkie-talkie and voice messages; without `speak`, it uses `speech` for reading
-aloud. They serve nothing else: dictation and calls need `hearLive`, and the voices
-of calls and podcasts need `speak`.
+aloud. They serve nothing else.
 
 What a model can do goes into its `capabilities.speech`, and its `kinds` name the
-abilities. Leave out what you do not know:
+abilities. The table under [Models](#models) says what each use asks for:
 
 ```ts
 {
@@ -325,11 +339,19 @@ abilities. Leave out what you do not know:
 }
 ```
 
+- State `partials`, `speakersUpToSeconds`, `streams` and `direction` when the model can
+  do it. One that is left out counts as missing, and the model is not offered for
+  what needs it.
+- `maxSeconds` and `languages` may be left out when you do not know them. Once
+  `languages` is stated, the model is not offered to a person whose language is not
+  in it. This is not checked for `transcribe` and `speech`.
+
+The methods:
+
 - **`hearLive`** gets one stretch of speech, of 20 seconds at most, as PCM16, mono,
   16 kHz. The end of `audio` asks for the final text. Each `partial` has the whole
-  text of the stretch so far, and `final` comes once and last. Only a model with
-  `partials: true` is offered for dictation and calls. When the vendor takes only
-  whole recordings, leave `hearLive` out and write `hearFile`.
+  text of the stretch so far, and `final` comes once and last. When the vendor takes
+  only whole recordings, leave `hearLive` out and write `hearFile`.
 - **`hearFile`** reads the recording with `file.read()`, which starts over each time
   it is called. `file.path` is there only when the recording was on disk already:
   do not count on it, and never write sound to a file. `speakers` is only asked of

@@ -68,12 +68,21 @@ started again cannot free a blocked version.
 
 - A change of a plugin needs a higher version, also when only `shared/` or `sdk/`
   changed. The check names the plugins.
-- An update inside a major version is installed without asking. So a field or
-  provider that is gone, a field of another type, another address for a key, and a
-  new required field need a new major version. So do a tool that is gone or newly
-  changes things, a new host of an IM channel, and a key the plugin is newly given
-  itself. Data the plugin saved itself in
-  another form does too; no check sees that.
+- An update inside a major version is installed without asking. So these need a new
+  major version, and the check finds them:
+  - **Fields**: one that is gone, has another type or is newly required; another
+    address for a key; another `default` of a `url`; an option of a `select` that is
+    gone or has another address; a `number` that takes fewer numbers; a
+    `modelChoice` that needs more of a model.
+  - **Providers**: one that is gone, no longer has one of its abilities, or starts
+    or stops having connections.
+  - **Tools**: one that is gone, a new or old one that now changes things, one that
+    may now be used in investigations, or an input that is newly required.
+  - **Others**: a new host of an IM channel, a data source that now watches the
+    accounts, and a key the plugin is newly given itself.
+- Data the plugin saved itself in another form needs one too; no check sees that.
+- The kind of a plugin, and the service or IM channel it is for, never change. No
+  version may do that: it is another plugin.
 - `sdk/` has its own version, `PLUGIN_API_VERSION`. What only adds raises the
   minor version; what breaks a plugin raises the major one.
 
