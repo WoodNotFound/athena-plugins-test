@@ -1,6 +1,6 @@
 # Athena 插件
 
-> **这个仓库只用来测试插件的发布流程。** 里面的东西不供使用，只有测试版 Athena 会从这里安装。
+> **本仓库已搬到 [phidotcc/phiathena-plugins](https://github.com/phidotcc/phiathena-plugins)。** 这里只是插件发布流程的一次试验，不再发布新内容；保留它，是因为还有 Athena 测试版在读取。
 
 [English](README.md) | 简体中文
 
